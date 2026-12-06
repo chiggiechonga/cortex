@@ -125,6 +125,9 @@ button{font-family:var(--font)}
 .day{padding:10px 6px;text-align:center}
 .day small{display:block;color:var(--mute);font-size:11px}.day b{font-size:18px;color:var(--acc2)}.day.today{border-color:rgba(173,117,162,.5)}
 .day.none b{color:var(--mute)}
+.coach{margin-top:14px;padding:14px 16px}.coach h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center}.coach p{margin:4px 0;font-size:13px}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line2);font-size:13px}.crow b{color:var(--acc2)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:12.5px}
 </style>
   <section class="view" id="v-today">
     <div class="hero">
@@ -136,6 +139,7 @@ button{font-family:var(--font)}
       </div>
     </div>
     <div class="week" id="week"></div>
+    <div class="card coach" id="coach"></div>
   </section>
 
 <style>
@@ -144,9 +148,15 @@ button{font-family:var(--font)}
 .tcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift);border-color:rgba(173,117,162,.35)}
 .tcard h3{margin:0;font-size:16px;letter-spacing:-.03em}.tcard p{margin:0;color:var(--soft);font-size:13px;flex:1}
 .tcard .meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--soft)}.tcard .meta b{color:var(--acc2)}
+.lv{display:grid;grid-template-columns:36px auto 36px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}.lv b{color:var(--acc2)}
+.lv button{width:36px;height:36px;border-radius:10px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:700 16px var(--font);cursor:pointer;box-shadow:var(--shadow-sm)}.lv button[disabled]{opacity:.35;cursor:default}
+.lv i{height:6px;border-radius:9px;background:var(--tint);overflow:hidden}.lv i b{display:block;height:100%;background:linear-gradient(90deg,#ad75a2,#76546f)}
+.tcard p.lvh{flex:0;font-size:12px;color:var(--acc2)}
+.auto{display:inline-flex;gap:8px;align-items:center;margin:0 0 14px;font-size:13px;cursor:pointer}.auto input{width:18px;height:18px;accent-color:#76546f}
 </style>
   <section class="view" id="v-train" hidden>
-    <h2>training</h2><p class="sub">play any test whenever. doesn't touch ur daily score, but it does track ur bests.</p>
+    <h2>training</h2><p class="sub">every game has levels 1–10. score 30 or under → level up. 55 or over → level down. ur daily test always stays at lv 1 so ur brain age stays a fair ruler.</p>
+    <label class="auto"><input type="checkbox" id="autoLv"> auto-adjust difficulty</label>
     <div class="tgrid" id="tGrid"></div>
   </section>
 
@@ -165,12 +175,19 @@ td{padding:7px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 td b{color:var(--acc2)}
 .reset{margin-top:14px}
+.goalrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.goalrow input{width:84px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:700 16px var(--font);text-align:center}
+.miles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.miles span{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.miles span.hit{background:rgba(47,154,98,.14);color:var(--up);border-color:transparent}.miles span.nx{border-color:var(--acc);color:var(--acc2);font-weight:700}
 </style>
   <section class="view" id="v-stats" hidden>
     <h2>stats</h2><p class="sub">ur brain age over time. lower = better. everything lives in this browser only.</p>
     <div class="sgrid">
       <div class="card fig" id="fig"><svg id="chart" aria-label="brain age chart"></svg></div>
-      <div class="card bests"><h3>personal bests</h3><div id="bests"></div></div>
+      <div class="card bests"><h3>goal</h3>
+        <label class="goalrow">target brain age <input type="number" id="goalIn" min="20" max="60" inputmode="numeric"></label>
+        <div class="miles" id="miles"></div>
+        <h3 style="margin-top:14px">personal bests <span class="soft" style="font-weight:400;font-size:12px">lv 1</span></h3><div id="bests"></div></div>
     </div>
     <div class="card hist"><h3>daily log</h3><div class="tw"><table><thead><tr><th>date</th><th>tests</th><th class="num">brain age</th></tr></thead><tbody id="hist"></tbody></table></div>
       <button class="btn ghost reset" id="resetBtn">reset all data</button></div>
@@ -206,6 +223,9 @@ td b{color:var(--acc2)}
 .g-big{margin:auto 0 6px;font-size:clamp(40px,9vw,58px);font-weight:800;letter-spacing:-.05em;text-shadow:0 0 18px rgba(215,155,203,.45)}
 .g-ans{font-size:34px;font-weight:700;color:#d8a9cf;min-height:48px}
 .g-note{font-size:12.5px;color:#a39cab;min-height:20px;margin-top:auto}.g-note b{color:#ecdff0}
+.g-rule{margin-top:12px;font-size:12px;letter-spacing:.12em;color:#a39cab}.g-rule.flip{color:#ffd34d;font-weight:800}
+.pad.six{grid-template-columns:repeat(3,minmax(0,1fr))}.pad.six button{font-size:14px;gap:6px}
+.pingzone.decoy{background:#ffd34d;color:#2a2000;border-style:solid}
 .g-word{margin:auto 0;font-size:clamp(48px,12vw,72px);font-weight:800;letter-spacing:-.04em}
 .boot{margin:auto 0;display:flex;flex-direction:column;gap:6px;align-items:center}
 .boot p{margin:0;font-size:13px;color:#bfaec6}.boot h3{margin:6px 0 0;font-size:30px;letter-spacing:-.04em;color:#f3dcef}
@@ -256,8 +276,10 @@ td b{color:var(--acc2)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 const KEY='cortex.v1';
-let mem={days:{},best:{},prefs:{}};
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);mem={days:o.days||{},best:o.best||{},prefs:o.prefs||{}}}}catch(e){}
+let mem={days:{},best:{},prefs:{},lvl:{},train:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);mem={days:o.days||{},best:o.best||{},prefs:o.prefs||{},lvl:o.lvl||{},train:o.train||[]}}}catch(e){}
+const lvl=id=>mem.lvl[id]||1;
+const goal=()=>mem.prefs.goal||21;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
 
 const applyTheme=()=>{const p=mem.prefs.theme,dt=root.getAttribute('data-theme');const dk=p?p==='dark':dt?dt==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.classList.toggle('dk',dk)};
@@ -288,6 +310,25 @@ const GAMES={
  count:{name:'head count',kind:'perception',desc:'dots flash for 0.7s. type how many there were. 8 rounds.',fmt:m=>m+' off',lower:true,score:'age 20 if u nail every round, age 80 if ur off by 14+ total'}
 };
 const IDS=Object.keys(GAMES);
+/* per-level knobs. level 1 = the daily test difficulty */
+const K={
+ calc:L=>({max:29+(L-1)*10,sub:40+(L-1)*12,mul:9+Math.floor((L-1)/2),div:L>=5}),
+ clash:L=>({nc:Math.min(6,4+Math.floor((L-1)/3)),mix:L>=3,flip:L>=5?Math.min(.4,.15+.04*(L-5)):0}),
+ chimp:L=>({start:Math.min(11,3+L),pv:L>=3?Math.max(700,3200-300*(L-2)):0}),
+ ping:L=>({decoy:L>=3?Math.min(.45,.12+.05*(L-3)):0}),
+ count:L=>({show:Math.max(300,700-(L-1)*45),max:Math.min(24,16+(L-1))})
+};
+const HINT={
+ calc:L=>{const k=K.calc(L);return`sums up to ${k.max}${k.div?' · division':''}`},
+ clash:L=>{const k=K.clash(L);return[`${k.nc} colors`,k.mix&&'buttons shuffle',k.flip&&`rule flips ${Math.round(k.flip*100)}%`].filter(Boolean).join(' · ')},
+ chimp:L=>{const k=K.chimp(L);return`starts at ${k.start} tiles`+(k.pv?` · hides in ${(k.pv/1000).toFixed(1)}s`:'')},
+ ping:L=>{const k=K.ping(L);return k.decoy?`yellow decoys ${Math.round(k.decoy*100)}% · don't tap those`:'no decoys yet'},
+ count:L=>{const k=K.count(L);return`${k.show}ms flash · up to ${k.max} dots`}
+};
+const MILES=[50,40,35,30,25,21];
+const avg7=()=>{const a=[];for(let i=0;i<7;i++){const d=mem.days[addDays(TODAY,-i)];if(d&&d.age)a.push(d.age)}return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null};
+const nextMile=a=>{const g=goal();if(a==null)return MILES.find(m=>m>=g)||g;const m=MILES.find(m=>m<a&&m>=g);return m||g};
+function weak(){const since=addDays(TODAY,-13),acc={};Object.keys(mem.days).filter(k=>k>=since).forEach(k=>{const g=mem.days[k].g||{};for(const id in g)if(GAMES[id])(acc[id]=acc[id]||[]).push(g[id].age)});return Object.entries(acc).map(([id,a])=>({id,avg:Math.round(a.reduce((x,y)=>x+y,0)/a.length)})).sort((a,b)=>b.avg-a.avg)}
 const dailyList=d=>shuffle(rngOf('pick'+d),IDS).slice(0,3);
 const day=d=>mem.days[d]||(mem.days[d]={g:{}});
 const verdict=a=>a<=25?'galaxy brain. peak hardware.':a<=35?'sharp. running smooth.':a<=50?'solid. no complaints.':a<=65?'kinda laggy. drink water.':'rebooting... try again tmrw.';
@@ -304,20 +345,34 @@ function header(){$('#cDate').textContent=TODAY;$('#cStreak').textContent=streak
 
 function renderToday(){
  const L=dailyList(TODAY),d=mem.days[TODAY]||{g:{}},done=L.filter(x=>d.g[x]).length;
- const lines=[`<p class="ln"><span class="p">&gt;</span> boot cortex.exe <b>ok</b></p>`,`<p class="ln"><span class="p">&gt;</span> date <b>${TODAY}</b></p>`,`<p class="ln"><span class="p">&gt;</span> queue <b>${L.map(x=>GAMES[x].name.replace(' ','_')).join(' · ')}</b></p>`,`<p class="ln"><span class="p">&gt;</span> progress <b>${done}/3</b> <span class="cur">█</span></p>`];
+ const lines=[`<p class="ln"><span class="p">&gt;</span> boot cortex.exe <b>ok</b></p>`,`<p class="ln"><span class="p">&gt;</span> date <b>${TODAY}</b></p>`,`<p class="ln"><span class="p">&gt;</span> queue <b>${L.map(x=>GAMES[x].name.replace(' ','_')).join(' · ')}</b></p>`,`<p class="ln"><span class="p">&gt;</span> progress <b>${done}/3</b></p>`];
+ const a7=avg7(),nm=nextMile(a7);
+ lines.push(`<p class="ln"><span class="p">&gt;</span> goal <b>${goal()}</b> · 7d avg <b>${a7??'--'}</b> · next stop <b>${nm}</b> <span class="cur">█</span></p>`);
  const age=d.age?`<small>brain age today</small><strong>${d.age}</strong><em>${verdict(d.age)}</em>`:`<small>brain age today</small><strong>--</strong><em>${done?'finish all 3 to get ur number':'not tested yet. ur brain is a mystery.'}</em>`;
  $('#term').innerHTML=lines.join('')+`<div class="age">${age}</div>`;
  $('#qList').innerHTML=L.map((id,k)=>{const r=d.g[id],g=GAMES[id];return`<div class="card gcard"><span class="n">${k+1}</span><div><h3>${g.name} <span class="pill${r?' done':''}">${r?'done':g.kind}</span></h3><p>${r?g.fmt(r.m)+' · this test says '+r.age:g.desc}</p></div><div class="r">${r?`<b>${r.age}</b>`:''}</div></div>`}).join('');
  const b=$('#runBtn');b.disabled=done===3;b.textContent=done===0?'run daily test':done<3?`continue (${done}/3)`:'done for today. see u tmrw';
  let w='';for(let i=6;i>=0;i--){const s=addDays(TODAY,-i),a=mem.days[s]&&mem.days[s].age;w+=`<div class="card day${i===0?' today':''}${a?'':' none'}"><small>${dowOf(s)} ${s.slice(8)}</small><b>${a||'·'}</b></div>`}
  $('#week').innerHTML=w;
+ const wk=weak(),tn=mem.train.filter(t=>t.d===TODAY).length,gl=goal();
+ let c='';
+ if(!wk.length)c=`<p>finish a daily test and i'll find ur weak spots. after that, 2–3 training runs a day is the move.</p>`;
+ else{const top=wk.filter(x=>x.avg>gl).slice(0,2);
+  c=top.length?`<p>weakest lately (last 2 wks of dailies):</p>${top.map(x=>`<div class="crow"><span><b>${GAMES[x.id].name}</b> avg ${x.avg} · training at lv ${lvl(x.id)}</span><button class="btn ghost sm" data-play="${x.id}">train</button></div>`).join('')}`:`<p>every test is at or under ur goal of ${gl}. lower ur goal in stats or just keep it locked in.</p>`;
+  const untried=IDS.filter(id=>!wk.find(x=>x.id===id));if(untried.length)c+=`<p class="soft">no daily data yet for: ${untried.map(id=>GAMES[id].name).join(', ')}</p>`}
+ $('#coach').innerHTML=`<h3>coach <span class="pill${tn>=2?' done':''}">${tn} training run${tn===1?'':'s'} today</span></h3>${c}`;
 }
+$('#coach').onclick=e=>{const b=e.target.closest('[data-play]');if(b)startGame(b.dataset.play,'train')};
 $('#runBtn').onclick=()=>{const L=dailyList(TODAY),d=day(TODAY),n=L.find(x=>!d.g[x]);if(n)startGame(n,'daily')};
 
-function renderTrain(){$('#tGrid').innerHTML=IDS.map(id=>{const g=GAMES[id],b=mem.best[id];return`<div class="card tcard"><span class="pill" style="align-self:flex-start">${g.kind}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="meta"><span>best <b>${b!=null?g.fmt(b):'—'}</b></span><button class="btn" data-play="${id}">play</button></div></div>`}).join('')}
-$('#tGrid').onclick=e=>{const b=e.target.closest('[data-play]');if(b)startGame(b.dataset.play,'train')};
+function renderTrain(){$('#autoLv').checked=mem.prefs.auto!==false;$('#tGrid').innerHTML=IDS.map(id=>{const g=GAMES[id],b=mem.best[id],L=lvl(id),last=mem.train.filter(t=>t.id===id).slice(-1)[0];return`<div class="card tcard"><span class="pill" style="align-self:flex-start">${g.kind}</span><h3>${g.name}</h3><p>${g.desc}</p>
+ <div class="lv"><button data-dn="${id}" aria-label="easier" ${L<=1?'disabled':''}>−</button><span>lv <b>${L}</b>/10</span><button data-up="${id}" aria-label="harder" ${L>=10?'disabled':''}>+</button><i><b style="width:${L*10}%"></b></i></div>
+ <p class="lvh">${HINT[id](L)}</p>
+ <div class="meta"><span>${last?`last: <b>${last.age}</b> @ lv ${last.L}`:`best (lv 1) <b>${b!=null?g.fmt(b):'—'}</b>`}</span><button class="btn" data-play="${id}">play</button></div></div>`}).join('')}
+$('#tGrid').onclick=e=>{const b=e.target.closest('[data-play],[data-up],[data-dn]');if(!b)return;if(b.dataset.play)return startGame(b.dataset.play,'train');const id=b.dataset.up||b.dataset.dn;mem.lvl[id]=Math.max(1,Math.min(10,lvl(id)+(b.dataset.up?1:-1)));save();beep(b.dataset.up?700:400,.04);renderTrain()};
+$('#autoLv').onchange=e=>{mem.prefs.auto=e.target.checked;save()};
 
-function renderHow(){$('#howList').innerHTML=IDS.map(id=>{const g=GAMES[id];return`<div class="card"><h3>${g.name} <span class="pill">${g.kind}</span></h3><p>${g.desc}</p><p style="margin-top:8px"><code>scoring:</code> ${g.score}</p></div>`}).join('')}
+function renderHow(){$('#howList').innerHTML=`<div class="card"><h3>getting better</h3><p>daily test = the ruler, always lv 1. training = the gym, levels 1–10 that move with u. score 30 or under on a training run and it levels up, 55 or over and it eases off. use the −/+ on any card to set it urself.</p></div><div class="card"><h3>the goal</h3><p>20 is the floor, so 21 means almost perfect on every test. steps: 40 → 35 → 30 → 25 → 21. watch the 7-day average, not single days. sleep + coffee swing it a few points.</p></div>`+IDS.map(id=>{const g=GAMES[id];return`<div class="card"><h3>${g.name} <span class="pill">${g.kind}</span></h3><p>${g.desc}</p><p style="margin-top:8px"><code>scoring:</code> ${g.score}</p><p style="margin-top:6px"><code>lv 5:</code> ${HINT[id](5)}<br><code>lv 10:</code> ${HINT[id](10)}</p></div>`}).join('')}
 
 function renderStats(){
  const ent=Object.keys(mem.days).filter(k=>mem.days[k].age).sort();
@@ -325,7 +380,10 @@ function renderStats(){
  const all=Object.keys(mem.days).filter(k=>Object.keys(mem.days[k].g||{}).length).sort().reverse();
  $('#hist').innerHTML=all.length?all.map(k=>{const d=mem.days[k];return`<tr><td>${k}</td><td>${Object.keys(d.g).map(id=>GAMES[id]?GAMES[id].name+' '+d.g[id].age:'').join(' · ')}</td><td class="num">${d.age?`<b>${d.age}</b>`:'in progress'}</td></tr>`}).join(''):`<tr><td colspan="3" class="soft">nothing logged yet. run today's test and it shows up here.</td></tr>`;
  chartData=ent.slice(-30).map(k=>({k,a:mem.days[k].age}));drawChart();
+ $('#goalIn').value=goal();const a7=avg7(),nm=nextMile(a7),best=ent.length?Math.min(...ent.map(k=>mem.days[k].age)):null;
+ $('#miles').innerHTML=[...new Set([...MILES.filter(m=>m>=goal()),goal()])].sort((a,b)=>b-a).map(m=>`<span class="${best!=null&&best<=m?'hit':m===nm?'nx':''}">${best!=null&&best<=m?'✓ ':''}${m}</span>`).join('')+`<span>7d avg ${a7??'--'}</span>`;
 }
+$('#goalIn').onchange=e=>{const v=Math.round(+e.target.value);if(v>=20&&v<=60){mem.prefs.goal=v;save()}renderStats()};
 let chartData=[];
 function drawChart(){
  const s=$('#chart'),fig=$('#fig');const old=fig.querySelector('.empty');if(old)old.remove();
@@ -335,6 +393,7 @@ function drawChart(){
  const x=i=>n===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(n-1),y=a=>pt+(H-pt-pb)*(80-a)/60;
  const css=getComputedStyle(root),ac=css.getPropertyValue('--acc').trim(),mu=css.getPropertyValue('--mute').trim(),ln=css.getPropertyValue('--line').trim();
  let g='';[20,35,50,65,80].forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${ln}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${mu}" font-family="JetBrains Mono,monospace">${v}</text>`});
+ const gv=goal(),up=css.getPropertyValue('--up').trim();g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(gv)}" y2="${y(gv)}" stroke="${up}" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-pr}" y="${y(gv)-6}" text-anchor="end" font-size="11" fill="${up}" font-family="JetBrains Mono,monospace">goal ${gv}</text>`;
  const pts=chartData.map((d,i)=>`${x(i)},${y(d.a)}`).join(' ');
  const area=`M${x(0)},${H-pb} L${pts.split(' ').join(' L')} L${x(n-1)},${H-pb} Z`;
  g+=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ac}" stop-opacity=".28"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#ag)"/><polyline points="${pts}" fill="none" stroke="${ac}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -361,22 +420,22 @@ function keypad(pad,press,ok){pad.innerHTML=`<div class="pad">${[1,2,3,4,5,6,7,8
 
 function startGame(id,mode){
  endPlay();playing={id,mode};
- const rng=mode==='daily'?rngOf(id+TODAY):rngOf(id+Math.random());
+ const rng=mode==='daily'?rngOf(id+TODAY):rngOf(id+Math.random()),L=mode==='daily'?1:lvl(id);
  $$('.view').forEach(e=>e.hidden=e.id!=='v-play');
- $('#dTitle').textContent=GAMES[id].name;$('#dMode').textContent=mode==='daily'?'· daily':'· training';$('#dTime').textContent='--';
+ $('#dTitle').textContent=GAMES[id].name;$('#dMode').textContent=mode==='daily'?'· daily':'· lv '+L;$('#dTime').textContent='--';
  const st=$('#screen'),pad=$('#pad');pad.onclick=null;
- st.innerHTML=`<div class="boot"><p>&gt; load ${id}.bin <span class="ok" style="color:#6fd39a">ok</span></p><h3>${GAMES[id].name}</h3><p>${GAMES[id].desc}</p><p class="blink">press start</p></div>`;
+ st.innerHTML=`<div class="boot"><p>&gt; load ${id}.bin <span class="ok" style="color:#6fd39a">ok</span></p><h3>${GAMES[id].name}</h3><p>${GAMES[id].desc}</p>${mode==='train'?`<p style="color:#d8a9cf">lv ${L}: ${HINT[id](L)}</p>`:''}<p class="blink">press start</p></div>`;
  pad.innerHTML=`<div class="padrow"><button id="goBtn">start</button></div>`;
  const begin=()=>{keyH=null;beep(440);let c=3;st.innerHTML=`<div class="cd">3</div>`;pad.innerHTML='<div class="padmsg">get ready</div>';
-  const tick=()=>{c--;if(c>0){st.firstChild.textContent=c;beep(440);T(tick,450)}else{beep(880,.1);RUN[id](st,pad,rng,r=>finish(id,mode,r))}};T(tick,450)};
+  const tick=()=>{c--;if(c>0){st.firstChild.textContent=c;beep(440);T(tick,450)}else{beep(880,.1);RUN[id](st,pad,rng,r=>finish(id,mode,r,L),L)}};T(tick,450)};
  $('#goBtn').onclick=begin;keyH=k=>{if(k==='Enter'||k===' '){begin();return true}};
  scrollTo({top:0,behavior:'smooth'});
 }
 
-const COLS=[['red','#ff5d7d'],['blue','#5aa9ff'],['green','#45d98a'],['yellow','#ffd34d']];
+const COLS=[['red','#ff5d7d'],['blue','#5aa9ff'],['green','#45d98a'],['yellow','#ffd34d'],['purple','#b98cff'],['orange','#ff9a4d']];
 const RUN={
- calc(st,pad,rng,done){
-  const P=[];for(let i=0;i<20;i++){const op=ri(rng,0,2);let a,b,ans,s;if(op===0){a=ri(rng,2,29);b=ri(rng,2,29);ans=a+b;s='+'}else if(op===1){a=ri(rng,8,40);b=ri(rng,2,a-1);ans=a-b;s='−'}else{a=ri(rng,2,9);b=ri(rng,2,9);ans=a*b;s='×'}P.push({q:`${a} ${s} ${b}`,ans})}
+ calc(st,pad,rng,done,L){
+  const k=K.calc(L),P=[];for(let i=0;i<20;i++){const op=ri(rng,0,k.div?3:2);let a,b,ans,s;if(op===0){a=ri(rng,2,k.max);b=ri(rng,2,k.max);ans=a+b;s='+'}else if(op===1){a=ri(rng,8,k.sub);b=ri(rng,2,a-1);ans=a-b;s='−'}else if(op===2){a=ri(rng,2,k.mul);b=ri(rng,2,9);ans=a*b;s='×'}else{b=ri(rng,2,9);ans=ri(rng,2,9+L);a=ans*b;s='÷'}P.push({q:`${a} ${s} ${b}`,ans})}
   let i=0,inp='',pen=0;const t0=performance.now();clock(t0,()=>pen);
   st.innerHTML=`<div class="g-prog"><span id="gp"></span><i><b id="gb"></b></i></div><div class="g-big" id="gq"></div><div class="g-ans"><span id="ga"></span><span class="cur">_</span></div><div class="g-note" id="gn">type on the pad or ur keyboard</div>`;
   const draw=()=>{$('#gp').textContent=String(i+1).padStart(2,'0')+'/20';$('#gb').style.width=i/20*100+'%';$('#gq').textContent=P[i].q+' =';$('#ga').textContent=inp};
@@ -384,60 +443,65 @@ const RUN={
    if(inp.length>=a.length){if(inp===a){beep(880,.04);i++;inp='';if(i>=20){const t=(performance.now()-t0)/1000+pen;return done({m:+t.toFixed(1),age:ageMap(t,25,90),line:`20 sums in ${t.toFixed(1)}s`+(pen?` (incl +${pen}s penalties)`:'')})}$('#gn').textContent=' '}else{beep(150,.15,'sawtooth');pen+=2;inp='';flash(st);$('#gn').textContent='nope. +2s'}}draw()};
   keypad(pad,press,false);keyH=k=>{if(/^[0-9]$/.test(k)){press(k);return true}if(k==='Backspace'){press('del');return true}};draw();
  },
- clash(st,pad,rng,done){
-  const N=20,P=[];for(let i=0;i<N;i++){const w=ri(rng,0,3);let c=ri(rng,0,3);if(rng()<.75)while(c===w)c=ri(rng,0,3);P.push({w,c})}
+ clash(st,pad,rng,done,L){
+  const k=K.clash(L),nc=k.nc,base=[...Array(nc).keys()];
+  const N=20,P=[];for(let i=0;i<N;i++){const w=ri(rng,0,nc-1);let c=ri(rng,0,nc-1);if(rng()<.75)while(c===w)c=ri(rng,0,nc-1);const f=k.flip?rng()<k.flip:false;P.push({w,c,f,o:k.mix?shuffle(rng,base):base})}
   let i=0,pen=0,err=0;const t0=performance.now();clock(t0,()=>pen);
-  st.innerHTML=`<div class="g-prog"><span id="gp"></span><i><b id="gb"></b></i></div><div class="g-word" id="gw"></div><div class="g-note">tap the <b>ink color</b> · keys 1–4</div>`;
-  pad.innerHTML=`<div class="pad four">${COLS.map((c,k)=>`<button data-k="${k}" style="--c:${c[1]}"><i></i>${c[0]}<small>${k+1}</small></button>`).join('')}</div>`;
-  const draw=()=>{$('#gp').textContent=String(i+1).padStart(2,'0')+'/'+N;$('#gb').style.width=i/N*100+'%';const w=$('#gw');w.textContent=COLS[P[i].w][0];w.style.color=COLS[P[i].c][1]};
-  const press=k=>{if(i>=N)return;if(+k===P[i].c)beep(880,.04);else{beep(150,.15,'sawtooth');pen+=2;err++;flash(st)}i++;if(i>=N){const t=(performance.now()-t0)/1000+pen;return done({m:+t.toFixed(1),age:ageMap(t,18,50),line:`20 rounds in ${t.toFixed(1)}s, ${err} miss${err===1?'':'es'}`})}draw()};
-  pad.onclick=e=>{const b=e.target.closest('button[data-k]');if(b)press(b.dataset.k)};keyH=k=>{if(/^[1-4]$/.test(k)){press(+k-1);return true}};draw();
+  st.innerHTML=`<div class="g-prog"><span id="gp"></span><i><b id="gb"></b></i></div><div class="g-rule" id="gr"></div><div class="g-word" id="gw"></div><div class="g-note">keys 1–${nc} = button order${k.mix?' · buttons shuffle':''}</div>`;
+  const draw=()=>{const p=P[i];$('#gp').textContent=String(i+1).padStart(2,'0')+'/'+N;$('#gb').style.width=i/N*100+'%';const w=$('#gw');w.textContent=COLS[p.w][0];w.style.color=COLS[p.c][1];const r=$('#gr');r.textContent=p.f?'tap the WORD':'tap the INK';r.className='g-rule'+(p.f?' flip':'');
+   pad.innerHTML=`<div class="pad four${nc>4?' six':''}">${p.o.map((c,j)=>`<button data-k="${c}" style="--c:${COLS[c][1]}"><i></i>${COLS[c][0]}<small>${j+1}</small></button>`).join('')}</div>`};
+  const press=kk=>{if(i>=N)return;const p=P[i];if(+kk===(p.f?p.w:p.c))beep(880,.04);else{beep(150,.15,'sawtooth');pen+=2;err++;flash(st)}i++;if(i>=N){const t=(performance.now()-t0)/1000+pen;return done({m:+t.toFixed(1),age:ageMap(t,18,50),line:`20 rounds in ${t.toFixed(1)}s, ${err} miss${err===1?'':'es'}`})}draw()};
+  pad.onclick=e=>{const b=e.target.closest('button[data-k]');if(b)press(b.dataset.k)};keyH=kk=>{const n=+kk;if(i<N&&n>=1&&n<=nc){press(P[i].o[n-1]);return true}};draw();
  },
- chimp(st,pad,rng,done){
-  let n=4,lives=2,best=3;const C=20;
-  st.innerHTML=`<div class="g-prog"><span id="gp"></span><span id="gl" style="margin-left:auto"></span></div><div class="grid" id="gg"></div><div class="g-note" id="gn">memorize, then tap 1. the rest hide.</div>`;
-  pad.innerHTML='<div class="padmsg">no timer. take ur time memorizing.</div>';
+ chimp(st,pad,rng,done,L){
+  const k=K.chimp(L);let n=k.start,lives=2,best=n-1,rid=0;const C=20;
+  st.innerHTML=`<div class="g-prog"><span id="gp"></span><span id="gl" style="margin-left:auto"></span></div><div class="grid" id="gg"></div><div class="g-note" id="gn"></div>`;
+  pad.innerHTML=`<div class="padmsg">${k.pv?`numbers hide after ${(k.pv/1000).toFixed(1)}s, or when u tap 1`:'no timer. take ur time memorizing.'}</div>`;
   const end=()=>done({m:best,age:ageMap(best,11,4),line:`cleared up to ${best} tiles`});
-  const round=()=>{$('#gp').textContent='level '+n+' tiles';$('#gl').textContent='♥'.repeat(lives)+'♡'.repeat(2-lives);
+  const round=()=>{const my=++rid;$('#gn').textContent='memorize, then tap 1. the rest hide.';if(k.pv)T(()=>{const g=$('#gg');if(my===rid&&g.onclick&&!g.classList.contains('masked')){g.classList.add('masked');$('#gn').textContent='hidden. go'}},k.pv);$('#gp').textContent=n+' tiles';$('#gl').textContent='♥'.repeat(lives)+'♡'.repeat(2-lives);
    const cells=shuffle(rng,[...Array(C).keys()]).slice(0,n),pos={};cells.forEach((c,k)=>pos[c]=k+1);let next=1;
    const g=$('#gg');g.className='grid';g.innerHTML=[...Array(C).keys()].map(c=>pos[c]?`<button class="tile" data-n="${pos[c]}">${pos[c]}</button>`:`<span class="tile empty"></span>`).join('');
    g.onclick=e=>{const b=e.target.closest('button.tile');if(!b||b.disabled)return;const v=+b.dataset.n;
-    if(v===next){beep(500+next*45,.05);b.disabled=true;b.classList.add('hit');if(next===1)g.classList.add('masked');next++;if(next>n){best=n;n++;g.onclick=null;$('#gn').textContent='clean. leveling up';if(n>12)T(end,500);else T(round,600)}}
+    if(v===next){beep(500+next*45,.05);b.disabled=true;b.classList.add('hit');if(next===1)g.classList.add('masked');next++;if(next>n){best=n;n++;g.onclick=null;$('#gn').textContent='clean. leveling up';if(n>14)T(end,500);else T(round,600)}}
     else{beep(140,.22,'sawtooth');lives--;flash(st);g.classList.remove('masked');g.onclick=null;$('#gl').textContent='♥'.repeat(lives)+'♡'.repeat(2-lives);$('#gn').textContent=lives?'wrong tile. same level again':'out of lives';T(lives?round:end,1100)}};
   };round();
  },
- ping(st,pad,rng,done){
-  const R=5;let k=0,times=[],state='idle',t0=0,wt=0;
+ ping(st,pad,rng,done,L){
+  const R=5,dp=K.ping(L).decoy;let k=0,times=[],state='idle',t0=0,wt=0;
   st.innerHTML=`<div class="g-prog"><span id="gp">ping 1/5</span></div><button class="pingzone" id="pz"><b id="pt">tap to arm</b><small id="ps">then wait for green</small></button>`;
   pad.innerHTML='<div class="padmsg">tap the screen or hit space</div>';
   const pz=$('#pz'),pt=$('#pt'),ps=$('#ps');
-  const arm=()=>{state='wait';pz.className='pingzone wait';pt.textContent='wait for it…';ps.textContent='';wt=T(()=>{state='go';pz.className='pingzone go';pt.textContent='NOW';t0=performance.now();beep(1200,.05)},ri(rng,1100,3200))};
+  const fire=()=>{if(dp&&rng()<dp){state='decoy';pz.className='pingzone decoy';pt.textContent='not yet';beep(300,.05);wt=T(()=>{state='wait';pz.className='pingzone wait';pt.textContent='wait for it…';wt=T(fire,ri(rng,700,1800))},450);return}state='go';pz.className='pingzone go';pt.textContent='NOW';t0=performance.now();beep(1200,.05)};
+  const arm=()=>{state='wait';pz.className='pingzone wait';pt.textContent='wait for it…';ps.textContent=dp?'green only. yellow is a trap':'';wt=T(fire,ri(rng,1100,3200))};
   const hit=()=>{if(state==='idle')return arm();if(state==='done')return;
-   if(state==='wait'){clearTimeout(wt);times.push(600);beep(150,.2,'sawtooth');pz.className='pingzone early';pt.textContent='too early';ps.textContent='counted as 600ms · tap for next'}
+   if(state==='wait'||state==='decoy'){clearTimeout(wt);times.push(600);beep(150,.2,'sawtooth');pz.className='pingzone early';pt.textContent=state==='decoy'?'that was a decoy':'too early';ps.textContent='counted as 600ms · tap for next'}
    else if(state==='go'){const ms=performance.now()-t0;times.push(ms);beep(880,.04);pz.className='pingzone';pt.textContent=Math.round(ms)+'ms';ps.textContent='tap for next'}
    state='idle';k++;$('#gp').textContent=`ping ${Math.min(k+1,R)}/${R}`;
    if(k>=R){state='done';ps.textContent='';const avg=Math.round(times.reduce((a,b)=>a+b,0)/R);T(()=>done({m:avg,age:ageMap(avg,230,480),line:`avg reaction ${avg}ms over ${R} pings`}),800)}};
   pz.onpointerdown=e=>{e.preventDefault();hit()};keyH=key=>{if(key===' '||key==='Enter'){hit();return true}};
  },
- count(st,pad,rng,done){
-  const R=8;let k=0,err=0,inp='',phase='show',n=0;
+ count(st,pad,rng,done,L){
+  const R=8,kc=K.count(L);let k=0,err=0,inp='',phase='show',n=0;
   st.innerHTML=`<div class="g-prog"><span id="gp"></span><i><b id="gb"></b></i></div><div class="dots" id="gd"></div><div class="g-ans"><span id="ga"></span><span class="cur">_</span></div><div class="g-note" id="gn"></div>`;
-  const round=()=>{phase='show';inp='';$('#ga').textContent='';n=ri(rng,5,16);$('#gp').textContent=`round ${k+1}/${R}`;$('#gb').style.width=k/R*100+'%';
+  const round=()=>{phase='show';inp='';$('#ga').textContent='';n=ri(rng,5,kc.max);$('#gp').textContent=`round ${k+1}/${R}`;$('#gb').style.width=k/R*100+'%';
    const pts=[];let tries=0;while(pts.length<n&&tries<2000){tries++;const p=[ri(rng,6,94),ri(rng,6,54)];if(pts.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>=81))pts.push(p)}n=pts.length;
    $('#gd').innerHTML=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet">${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#f3dcef"/>`).join('')}</svg>`;$('#gn').textContent='look…';
-   T(()=>{$('#gd').innerHTML='<div class="dots-gone">?</div>';phase='ask';$('#gn').textContent='how many? type it + ok'},700)};
+   T(()=>{$('#gd').innerHTML='<div class="dots-gone">?</div>';phase='ask';$('#gn').textContent='how many? type it + ok'},kc.show)};
   const press=key=>{if(phase!=='ask')return;if(key==='del')inp=inp.slice(0,-1);else if(key==='ok'){if(!inp)return;const d=Math.abs(+inp-n);err+=d;phase='wait';$('#gn').textContent=d?`it was ${n}. off by ${d}`:`exactly ${n}. clean.`;beep(d?220:900,.08);if(d)flash(st);k++;if(k>=R)T(()=>done({m:err,age:ageMap(err,0,14),line:`${R} rounds, off by ${err} total`}),1000);else T(round,1000)}else if(inp.length<2)inp+=key;$('#ga').textContent=inp};
   keypad(pad,press,true);keyH=key=>{if(/^[0-9]$/.test(key)){press(key);return true}if(key==='Backspace'){press('del');return true}if(key==='Enter'){press('ok');return true}};round();
  }
 };
 
-function finish(id,mode,res){
+function finish(id,mode,res,lv){
  stopTimers();keyH=null;const g=GAMES[id],prev=mem.best[id];
- const better=prev==null||(g.lower?res.m<prev:res.m>prev);if(better)mem.best[id]=res.m;
- let counted=false,L=dailyList(TODAY);
+ const better=lv===1&&(prev==null||(g.lower?res.m<prev:res.m>prev));if(better)mem.best[id]=res.m;
+ let counted=false,L=dailyList(TODAY),lvMsg='';
  if(mode==='daily'){const d=day(TODAY);if(!d.g[id]){d.g[id]={m:res.m,age:res.age};counted=true;if(L.every(x=>d.g[x]))d.age=Math.round(L.reduce((a,x)=>a+d.g[x].age,0)/L.length)}}
+ else{let nl=lv;if(mem.prefs.auto!==false){if(res.age<=30&&lv<10)nl=lv+1;else if(res.age>=55&&lv>1)nl=lv-1}mem.lvl[id]=nl;
+  mem.train.push({d:TODAY,id,L:lv,age:res.age});if(mem.train.length>400)mem.train=mem.train.slice(-400);
+  lvMsg=nl>lv?`<p><span class="ok">level up → lv ${nl}</span> · ${HINT[id](nl)}</p>`:nl<lv?`<p style="color:#ffd34d">dropping to lv ${nl}. rebuild, then push again</p>`:`<p>holding at lv ${lv} · ${lv===10?'max level, keep it clean':mem.prefs.auto===false?'auto-adjust is off':'score 30 or under to level up'}</p>`}
  save();header();
- $('#screen').innerHTML=`<div class="res agebig"><p>&gt; ${res.line}</p><small style="margin-top:14px">this test says ur brain is</small><b>${res.age}</b><small>years old</small><p style="margin-top:12px">${better?'<span class="ok">new personal best</span>':'best: '+g.fmt(mem.best[id])}</p>${mode==='daily'&&!counted?'<p>already logged today, this one was practice</p>':''}</div>`;
+ $('#screen').innerHTML=`<div class="res agebig"><p>&gt; ${res.line}</p><small style="margin-top:14px">${lv===1?'this test says ur brain is':`lv ${lv} run, scored like a`}</small><b>${res.age}</b><small>years old</small>${lvMsg}${lv===1?`<p style="margin-top:8px">${better?'<span class="ok">new personal best</span>':'best: '+g.fmt(mem.best[id])}</p>`:''}${mode==='daily'&&!counted?'<p>already logged today, this one was practice</p>':''}</div>`;
  const pad=$('#pad');pad.onclick=null;
  if(mode==='daily'){const next=L.find(x=>!day(TODAY).g[x]);pad.innerHTML=next?`<div class="padrow"><button id="nx">next: ${GAMES[next].name}</button><button class="dim" id="hm">later</button></div>`:`<div class="padrow"><button id="nx">reveal brain age</button></div>`;
   $('#nx').onclick=()=>next?startGame(next,'daily'):reveal();if(next)$('#hm').onclick=()=>go('today');keyH=k=>{if(k==='Enter'){$('#nx').click();return true}}}
