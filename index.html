@@ -54,6 +54,7 @@ button{font-family:var(--font)}
 .rail .r-bot{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow-sm);backdrop-filter:blur(16px)}
 .rail .r-bot button{opacity:1;background:#1f1e24;color:#fff}
 .rail .r-bot button.off{opacity:.45}
+.sdot{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:transparent}.sdot.ok,.sdot.idle{background:#6fd39a}.sdot.busy,.sdot.dirty{background:#f0b35e}.sdot.err{background:#ff8a80}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (max-width:760px){body{padding-left:0;padding-bottom:80px}.rail{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:58px;flex-direction:row;gap:6px}.rail .r-top{flex-direction:row;justify-content:space-around;padding:0 4px}.rail .r-bot{flex-direction:row;padding:0 9px}.rail .r-logo,.rail .r-label{display:none}.rail [data-tip]::after{display:none}}
 </style>
@@ -63,8 +64,10 @@ button{font-family:var(--font)}
     <div class="r-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg></div>
     <a href="#today" data-v="today" data-tip="today" aria-label="today"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></a>
     <a href="#train" data-v="train" data-tip="training" aria-label="training"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></a>
+    <a href="#cases" data-v="cases" data-tip="cold cases" aria-label="cold cases"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5M10.5 8v5" opacity=".6"/></svg></a>
     <a href="#stats" data-v="stats" data-tip="stats" aria-label="stats"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-5 4 3 6-7"/></svg></a>
     <a href="#how" data-v="how" data-tip="how it works" aria-label="how it works"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></a>
+    <a href="#sync" data-v="sync" data-tip="sync" aria-label="sync"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/></svg><i class="sdot" id="sdot"></i></a>
     <span class="r-label">cortex.exe</span>
   </div>
   <div class="r-bot">
@@ -139,6 +142,7 @@ button{font-family:var(--font)}
       </div>
     </div>
     <div class="week" id="week"></div>
+    <div class="card coach" id="caseCard"></div>
     <div class="card coach" id="coach"></div>
   </section>
 
@@ -203,6 +207,83 @@ td b{color:var(--acc2)}
     <h2>how it works</h2><p class="sub">every day the site picks 3 of the 5 tests (seeded by the date, so ur friends get the same ones). each test turns ur score into an age from 20 to 80. average of the 3 = ur brain age.</p>
     <div class="how" id="howList"></div>
     <p class="fine">just for fun, not a medical anything. not affiliated w/ any console maker. data stays in ur browser (localStorage), clearing it wipes ur streak.</p>
+  </section>
+
+<style>
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:900px){.cwrap{grid-template-columns:1fr}}
+.dossier{padding:16px 18px}
+.chead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill.d-easy{background:rgba(47,154,98,.14);color:var(--up)}.pill.d-hard{background:rgba(207,74,66,.12);color:var(--down)}
+.ctime{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:12.5px}
+.dossier h3{margin:10px 0 2px;font-size:16px;letter-spacing:-.03em}
+.story{font-size:13.5px;margin:4px 0 12px;color:var(--soft)}
+.wl-h{font-size:11.5px;color:var(--mute);letter-spacing:.06em;margin:0 0 6px}.wl-h b{color:var(--acc2)}
+.words{display:flex;flex-wrap:wrap;gap:5px}
+.words span{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);border:1px solid var(--line2)}
+.words span.f{text-decoration:line-through;opacity:.4}
+.steps3{display:grid;gap:8px;margin-top:16px}
+.steps3 label{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--soft)}
+.steps3 label span{grid-column:1/-1}
+.steps3 input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:700 16px var(--font);padding:0 12px;text-transform:uppercase;letter-spacing:.06em}
+.steps3 input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px rgba(173,117,162,.18)}
+.steps3 em{font-style:normal;font-weight:800;text-align:center}.steps3 em.ok{color:var(--up)}.steps3 em.no{color:var(--down)}
+.decw{margin-top:14px}
+.dec{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.dec span{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;color:var(--acc2);background:var(--tint);border-radius:6px;padding:2px 0}
+.dec span i{font-style:normal;color:var(--mute);font-weight:500;border-bottom:1px solid var(--line);width:70%;text-align:center}
+.dnote{font-size:12px;margin:6px 0 0}.dnote b{color:var(--acc2)}
+.crow2{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cmsg{min-height:18px;font-size:12.5px;color:var(--soft);margin:8px 0 0}
+.stamp{margin-top:16px;border:2px solid var(--up);border-radius:14px;padding:12px 14px;display:grid;gap:2px;transform:rotate(-1.2deg);color:var(--up)}
+.stamp b{font-size:20px;letter-spacing:.12em;text-transform:uppercase}.stamp span{color:var(--ink);font-weight:700}.stamp small{color:var(--soft)}
+.cboard{position:relative;border-radius:22px;padding:14px;background:var(--circuit),linear-gradient(160deg,rgba(173,117,162,.62),rgba(118,84,111,.46) 55%,rgba(90,63,86,.62));background-size:160px,auto;border:1px solid rgba(255,255,255,.38);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 30px 60px -25px rgba(60,30,60,.65)}
+.wgrid{position:relative;display:grid;gap:2px;padding:10px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2130,#120f16);box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),inset 0 0 40px rgba(173,117,162,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.wgrid div{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(12px,2.6vw,18px) var(--font);color:#ecdff0;border-radius:7px;cursor:pointer;transition:background .12s}
+.wgrid div.f{background:rgba(173,117,162,.38);color:#fff}
+.wgrid div.s{background:#d8a9cf;color:#1a1020}
+.wgrid div.x{background:rgba(255,80,110,.45)}
+.wgrid.done div.f{opacity:.3}
+.wgrid.done div:not(.f){color:#8dffb4;text-shadow:0 0 10px rgba(111,255,158,.8)}
+.bnote{margin:10px 4px 0;font-size:12px;color:#fff;text-shadow:0 1px 2px #0007}
+@media (max-width:600px){.cboard{padding:6px;border-radius:16px}.wgrid{padding:5px;gap:1px}.dec{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:18px}
+.arc{display:grid;gap:1px;text-align:left;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.arc.on{border-color:rgba(173,117,162,.6)!important;box-shadow:var(--shadow-lift)}
+.arc small{color:var(--mute);font-size:11px}.arc b{font-size:15px}.arc span{font-size:11.5px;color:var(--soft)}
+.arc em{font-style:normal;font-size:11px;font-weight:700}.st-closed{color:var(--up)}.st-open{color:var(--acc2)}.st-new{color:var(--mute)}
+</style>
+  <section class="view" id="v-cases" hidden>
+    <h2>cold cases</h2><p class="sub">new case every day. find every suspect in the grid. the one name u can't find did it. once they're all found, the leftover letters spell a place + a coded word. decode it to crack the case. mon/tue easy, wed/thu medium, fri–sun hard.</p>
+    <div class="cwrap" id="caseMain"></div>
+    <h3 style="margin:22px 0 0;font-size:14px">case archive · last 14 days</h3>
+    <div class="arch" id="arch"></div>
+  </section>
+
+<style>
+.syncc{padding:16px 18px;max-width:640px}
+#syncStatus{font-size:14px;margin-bottom:12px}#syncStatus .ok{color:var(--up)}#syncStatus .no{color:var(--down)}
+.howto{margin:0 0 14px;padding-left:20px;font-size:13px;display:grid;gap:6px}.howto b{color:var(--acc2)}
+#syncForm{display:flex;gap:8px;flex-wrap:wrap}
+#tokIn{flex:1;min-width:200px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:500 16px var(--font);padding:0 16px}
+#syncOn{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+  <section class="view" id="v-sync" hidden>
+    <h2>sync</h2><p class="sub">saves ur progress (dailies, levels, cases) to a private github gist so ur phone and computer stay in step. each device needs the token once.</p>
+    <div class="card syncc">
+      <div id="syncStatus"></div>
+      <div id="syncSetup">
+        <ol class="howto">
+          <li>make a token here: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=cortex.exe%20sync" target="_blank" rel="noopener">github.com/settings/tokens/new</a>. only <b>gist</b> should be checked. pick an expiration (no expiration = never redo this)</li>
+          <li>copy the token, paste it below, hit connect</li>
+          <li>do the same thing on ur phone (same token is fine)</li>
+        </ol>
+        <form id="syncForm"><input type="password" id="tokIn" placeholder="paste token (ghp_…)" autocomplete="off" spellcheck="false"><button class="btn">connect</button></form>
+      </div>
+      <p id="syncNa" class="soft" hidden>sync only works on the live site at chiggiechonga.github.io/cortex. this preview can't talk to github.</p>
+      <div id="syncOn" hidden><button class="btn" id="syncNowBtn">sync now</button><button class="btn ghost" id="syncOff">disconnect this device</button></div>
+      <p class="fine">the token stays on this device only and only has gist access. it syncs on open, a few secs after any change, and when u switch away. note: ur other github.io pages share this browser storage.</p>
+    </div>
   </section>
 
 <style>
@@ -276,18 +357,20 @@ td b{color:var(--acc2)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 const KEY='cortex.v1';
-let mem={days:{},best:{},prefs:{},lvl:{},train:[]};
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);mem={days:o.days||{},best:o.best||{},prefs:o.prefs||{},lvl:o.lvl||{},train:o.train||[]}}}catch(e){}
+let mem={days:{},best:{},prefs:{},lvl:{},train:[],cases:{},meta:{t:0}};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);mem={days:o.days||{},best:o.best||{},prefs:o.prefs||{},lvl:o.lvl||{},train:o.train||[],cases:o.cases||{},meta:o.meta||{t:0}}}}catch(e){}
+mem.train.forEach((x,i)=>{if(!x.t)x.t=i+1});
 const lvl=id=>mem.lvl[id]||1;
 const goal=()=>mem.prefs.goal||21;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const save=()=>{mem.meta.t=Date.now();saveLocal();schedulePush()};
 
 const applyTheme=()=>{const p=mem.prefs.theme,dt=root.getAttribute('data-theme');const dk=p?p==='dark':dt?dt==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.classList.toggle('dk',dk)};
 const themeObs=new MutationObserver(applyTheme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
 applyTheme();
-$('#thBtn').onclick=()=>{mem.prefs.theme=root.classList.contains('dk')?'light':'dark';save();applyTheme();beep(520)};
+$('#thBtn').onclick=()=>{mem.prefs.theme=root.classList.contains('dk')?'light':'dark';saveLocal();applyTheme();beep(520)};
 const sndUI=()=>$('#sndBtn').classList.toggle('off',!!mem.prefs.mute);
-$('#sndBtn').onclick=()=>{mem.prefs.mute=!mem.prefs.mute;save();sndUI();beep(700)};sndUI();
+$('#sndBtn').onclick=()=>{mem.prefs.mute=!mem.prefs.mute;saveLocal();sndUI();beep(700)};sndUI();
 
 let ac=null;
 function beep(f=660,d=.06,type='square',v=.035){if(mem.prefs.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch(e){}}
@@ -335,9 +418,9 @@ const verdict=a=>a<=25?'galaxy brain. peak hardware.':a<=35?'sharp. running smoo
 const streak=()=>{let s=0,d=TODAY;if(!(mem.days[d]&&mem.days[d].age))d=addDays(d,-1);while(mem.days[d]&&mem.days[d].age){s++;d=addDays(d,-1)}return s};
 
 /* ---- views ---- */
-const VIEWS=['today','train','stats','how'];
+const VIEWS=['today','train','cases','stats','how','sync'];
 let playing=null,keyH=null,lastView='today';
-function show(v){lastView=v;$$('.view').forEach(e=>e.hidden=e.id!=='v-'+v);$$('.rail a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));header();if(v==='today')renderToday();if(v==='train')renderTrain();if(v==='stats')renderStats();if(v==='how')renderHow()}
+function show(v){lastView=v;clearInterval(caseTick);$$('.view').forEach(e=>e.hidden=e.id!=='v-'+v);$$('.rail a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));header();if(v==='today')renderToday();if(v==='train')renderTrain();if(v==='stats')renderStats();if(v==='how')renderHow();if(v==='cases')renderCases();if(v==='sync')renderSync()}
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='today';if(playing)endPlay();show(h)}
 function go(v){endPlay();if(location.hash.slice(1)===v)show(v);else location.hash=v}
 addEventListener('hashchange',route);
@@ -360,6 +443,7 @@ function renderToday(){
  else{const top=wk.filter(x=>x.avg>gl).slice(0,2);
   c=top.length?`<p>weakest lately (last 2 wks of dailies):</p>${top.map(x=>`<div class="crow"><span><b>${GAMES[x.id].name}</b> avg ${x.avg} · training at lv ${lvl(x.id)}</span><button class="btn ghost sm" data-play="${x.id}">train</button></div>`).join('')}`:`<p>every test is at or under ur goal of ${gl}. lower ur goal in stats or just keep it locked in.</p>`;
   const untried=IDS.filter(id=>!wk.find(x=>x.id===id));if(untried.length)c+=`<p class="soft">no daily data yet for: ${untried.map(id=>GAMES[id].name).join(', ')}</p>`}
+ {const cm=caseMeta(TODAY),cs=caseStatus(TODAY),ss=mem.cases[TODAY];$('#caseCard').innerHTML=`<div class="crow" style="border:0;padding:0"><span><b>cold case #${cm.no}</b> · ${cm.type} · ${cm.diff} · ${cs==='closed'?'<span class="ok">closed in '+fmtT(ss.t)+'</span>':cs==='open'?'in progress':'new case today'}</span><a class="btn ghost sm" href="#cases" data-today="1" style="text-decoration:none">${cs==='open'?'resume':cs==='closed'?'view':'open file'}</a></div>`}
  $('#coach').innerHTML=`<h3>coach <span class="pill${tn>=2?' done':''}">${tn} training run${tn===1?'':'s'} today</span></h3>${c}`;
 }
 $('#coach').onclick=e=>{const b=e.target.closest('[data-play]');if(b)startGame(b.dataset.play,'train')};
@@ -376,7 +460,7 @@ function renderHow(){$('#howList').innerHTML=`<div class="card"><h3>getting bett
 
 function renderStats(){
  const ent=Object.keys(mem.days).filter(k=>mem.days[k].age).sort();
- $('#bests').innerHTML=IDS.map(id=>`<div class="brow"><span>${GAMES[id].name}</span><b>${mem.best[id]!=null?GAMES[id].fmt(mem.best[id]):'—'}</b></div>`).join('');
+ $('#bests').innerHTML=IDS.map(id=>`<div class="brow"><span>${GAMES[id].name}</span><b>${mem.best[id]!=null?GAMES[id].fmt(mem.best[id]):'—'}</b></div>`).join('')+`<div class="brow"><span>cold cases closed</span><b>${casesClosed()}</b></div>`;
  const all=Object.keys(mem.days).filter(k=>Object.keys(mem.days[k].g||{}).length).sort().reverse();
  $('#hist').innerHTML=all.length?all.map(k=>{const d=mem.days[k];return`<tr><td>${k}</td><td>${Object.keys(d.g).map(id=>GAMES[id]?GAMES[id].name+' '+d.g[id].age:'').join(' · ')}</td><td class="num">${d.age?`<b>${d.age}</b>`:'in progress'}</td></tr>`}).join(''):`<tr><td colspan="3" class="soft">nothing logged yet. run today's test and it shows up here.</td></tr>`;
  chartData=ent.slice(-30).map(k=>({k,a:mem.days[k].age}));drawChart();
@@ -404,7 +488,7 @@ function drawChart(){
 }
 const chartRO=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawChart()});chartRO.observe($('#fig'));
 let armed=false;
-$('#resetBtn').onclick=e=>{if(!armed){armed=true;e.target.textContent='tap again to wipe everything';setTimeout(()=>{armed=false;e.target.textContent='reset all data'},3000);return}mem.days={};mem.best={};save();armed=false;e.target.textContent='reset all data';show('stats')};
+$('#resetBtn').onclick=e=>{if(!armed){armed=true;e.target.textContent='tap again to wipe everything';setTimeout(()=>{armed=false;e.target.textContent='reset all data'},3000);return}mem.days={};mem.best={};mem.lvl={};mem.train=[];mem.cases={};save();armed=false;e.target.textContent='reset all data';show('stats')};
 
 /* ---- play engine ---- */
 let timers=[];
@@ -498,7 +582,7 @@ function finish(id,mode,res,lv){
  let counted=false,L=dailyList(TODAY),lvMsg='';
  if(mode==='daily'){const d=day(TODAY);if(!d.g[id]){d.g[id]={m:res.m,age:res.age};counted=true;if(L.every(x=>d.g[x]))d.age=Math.round(L.reduce((a,x)=>a+d.g[x].age,0)/L.length)}}
  else{let nl=lv;if(mem.prefs.auto!==false){if(res.age<=30&&lv<10)nl=lv+1;else if(res.age>=55&&lv>1)nl=lv-1}mem.lvl[id]=nl;
-  mem.train.push({d:TODAY,id,L:lv,age:res.age});if(mem.train.length>400)mem.train=mem.train.slice(-400);
+  mem.train.push({d:TODAY,id,L:lv,age:res.age,t:Date.now()});if(mem.train.length>400)mem.train=mem.train.slice(-400);
   lvMsg=nl>lv?`<p><span class="ok">level up → lv ${nl}</span> · ${HINT[id](nl)}</p>`:nl<lv?`<p style="color:#ffd34d">dropping to lv ${nl}. rebuild, then push again</p>`:`<p>holding at lv ${lv} · ${lv===10?'max level, keep it clean':mem.prefs.auto===false?'auto-adjust is off':'score 30 or under to level up'}</p>`}
  save();header();
  $('#screen').innerHTML=`<div class="res agebig"><p>&gt; ${res.line}</p><small style="margin-top:14px">${lv===1?'this test says ur brain is':`lv ${lv} run, scored like a`}</small><b>${res.age}</b><small>years old</small>${lvMsg}${lv===1?`<p style="margin-top:8px">${better?'<span class="ok">new personal best</span>':'best: '+g.fmt(mem.best[id])}</p>`:''}${mode==='daily'&&!counted?'<p>already logged today, this one was practice</p>':''}</div>`;
@@ -517,7 +601,186 @@ function reveal(){
   $('#pad').innerHTML=`<div class="padrow"><button id="hm">home</button><button class="dim" id="sx">stats</button></div>`;$('#hm').onclick=()=>go('today');$('#sx').onclick=()=>go('stats')},350*(lines.length+2));
 }
 
-route();
+/* ---- cold cases: generator ---- */
+const NAMES='ADA ARLO AUGUST BEA BRUNO CALLUM CASPER CLEO DAPHNE DESMOND DMITRI EDIE ELENA ENZO FELIX FLORA GIDEON GRETA HAZEL HUGO IMOGEN IRIS IVY JASPER JUNE KAI KONRAD LENA LIONEL LUCIA MABEL MARCUS MILO MIRA NADIA NOOR ODETTE OTTO OSCAR PERCY PRIYA QUINN RAFAEL REX ROSA RUFUS SADIE SILAS SOREN THEA TOBIAS URSULA VERA VIOLET WALLACE WANDA XAVIER YARA YUKI ZORA ZANE BASIL CORA DOMINIC ESME FINN GUS HANK INES JUDE LEO MAEVE NELL OLIVE PIPER REMY SAUL TESS VIGGO WREN'.split(' ');
+const CT={
+ homicide:{who:'killer',where:'crime scene',what:'weapon',
+  locs:'LIBRARY CELLAR GREENHOUSE BALLROOM STABLES ATTIC CHAPEL KITCHEN BOATHOUSE VINEYARD GAZEBO OBSERVATORY WINERY LAUNDRY'.split(' '),
+  evs:'SCARF TROPHY HAMMER POISON ANCHOR CROWBAR DAGGER TEAPOT SHOVEL CORKSCREW KETTLEBELL ICEPICK HARPOON ARROW SICKLE PITCHFORK'.split(' '),
+  places:['hollow pines manor','the vantablack hotel','saltmarsh lodge','the gilded tram','ravenhill estate','the midnight express','the copper kettle inn','a lakeside chateau'],
+  people:['lord ashby','madame vell','dr. orsini','the old groundskeeper','auntie marguerite','professor hale','the night porter','captain brask'],
+  story:(p,v,e,n)=>`${v} was found dead at ${p} after ${e}. ${n} guests had motive and none have alibis. find every name in the grid. the killer is the one u can't find.`},
+ heist:{who:'mastermind',where:'hideout',what:'stolen item',
+  locs:'WAREHOUSE MARINA BAKERY ARCADE LIGHTHOUSE GARAGE LAUNDROMAT SAWMILL SUBWAY JUNKYARD FERRY CANNERY DINER TUNNEL'.split(' '),
+  evs:'DIAMOND TIARA PAINTING MICROCHIP VIOLIN CROWN STATUE LEDGER MANUSCRIPT SAPPHIRE METEORITE SCEPTER PEARLS FOSSIL'.split(' '),
+  places:['the halvorsen vault','gallery nine','the city mint','pemberton & daughters jewelers','the natural history wing','a private yacht in the bay','the auction house on 5th','the old railway bank'],
+  people:[''],
+  story:(p,v,e,n)=>`${p} got cleaned out during ${e}. ${n} people knew the alarm codes. find every name in the grid. the one that's missing is the mastermind.`},
+ espionage:{who:'double agent',where:'meeting point',what:'target',
+  locs:'TRAINYARD MUSEUM AQUARIUM ROOFTOP CASINO EMBASSY PLANETARIUM CATHEDRAL OPERAHOUSE CEMETERY HARBOR BELLTOWER AIRFIELD'.split(' '),
+  evs:'AMBASSADOR SATELLITE BLUEPRINT CODEBOOK SENATOR REACTOR PROTOTYPE PASSCODE COURIER ARCHIVE MAINFRAME SCIENTIST'.split(' '),
+  places:['the ministry of weather','a quantum lab outside the city','the embassy night desk','orbital dynamics inc','the cipher bureau','a satellite startup','the harbor customs office','the national observatory'],
+  people:[''],
+  story:(p,v,e,n)=>`someone at ${p} has been leaking secrets since ${e}. ${n} people have clearance. find every name in the grid. the missing one is the double agent.`}
+};
+const EVENTS=['the midnight toast','a thunderstorm blackout','the reading of the will','a masquerade dinner','the charity auction','a snowed-in weekend','the fireworks show','the power cut at 11:40'];
+const DIFF={easy:{n:9,dirs:3,key:'show'},med:{n:11,dirs:5,key:'show'},hard:{n:12,dirs:8,key:'hide'}};
+const DIRS=[[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]];
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shiftW=(w,k)=>[...w].map(ch=>String.fromCharCode((ch.charCodeAt(0)-65+k+2600)%26+65)).join('');
+const dayIdx=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const caseNo=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(2026,0,1))/864e5)+1};
+const caseMeta=s=>{const r=rngOf('case'+s);return{date:s,type:pick(r,['homicide','heist','espionage']),diff:['hard','easy','easy','med','med','hard','hard'][dayIdx(s)],no:caseNo(s)}};
+function occurs(g,N,w){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of DIRS){let i=0;for(;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i;if(rr<0||rr>=N||cc<0||cc>=N||g[rr*N+cc]!==w[i])break}if(i===w.length)return true}return false}
+function genCase(s){
+ const m=caseMeta(s),T=CT[m.type],D=DIFF[m.diff],N=D.n;
+ for(let att=0;att<300;att++){
+  const r=rngOf('case'+s+'#'+att);
+  const loc=pick(r,T.locs),ev=pick(r,T.evs),k=D.key==='show'?(m.diff==='easy'?1:ri(r,2,5)):(loc.length%26);
+  const coded=shiftW(ev,-k),msg=r()<.5?loc+coded:coded+loc,M=msg.length;
+  const pool=shuffle(r,NAMES),culprit=pool[0],g=Array(N*N).fill(''),place=[];let empty=N*N;
+  for(let pass=0;pass<3&&empty>M;pass++)for(const w of pool.slice(1)){
+   const rem=empty-M;if(!rem)break;if(w.length>N||place.some(p=>p.w===w))continue;
+   const cands=[];
+   for(let rr=0;rr<N;rr++)for(let cc=0;cc<N;cc++)for(let d=0;d<D.dirs;d++){const[dr,dc]=DIRS[d],er=rr+dr*(w.length-1),ec=cc+dc*(w.length-1);if(er<0||er>=N||ec<0||ec>=N)continue;let nw=0,ok=true;for(let i=0;i<w.length;i++){const ch=g[(rr+dr*i)*N+cc+dc*i];if(ch==='')nw++;else if(ch!==w[i]){ok=false;break}}if(ok&&nw>0&&nw<=rem)cands.push([rr,cc,dr,dc,nw])}
+   if(!cands.length)continue;
+   const exact=cands.filter(c=>c[4]===rem),c=exact.length&&(rem<=10||r()<.25)?pick(r,exact):pick(r,cands);
+   const cells=[];for(let i=0;i<w.length;i++){const ix=(c[0]+c[2]*i)*N+c[1]+c[3]*i;g[ix]=w[i];cells.push(ix)}
+   empty-=c[4];place.push({w,i:cells});
+  }
+  if(empty!==M||place.length<6)continue;
+  let j=0;for(let i=0;i<N*N;i++)if(g[i]==='')g[i]=msg[j++];
+  if(occurs(g,N,culprit))continue;
+  const suspects=[...place.map(p=>p.w),culprit].sort(),pl=pick(r,T.places);
+  return{...m,N,g,place,culprit,loc,ev,coded,k,keyShown:D.key==='show',msg,suspects,att,
+   title:pl,story:T.story(pl,pick(r,T.people),pick(r,EVENTS),suspects.length)};
+ }
+ return null;
+}
+
+/* ---- cold cases: ui ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const norm=s=>(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+const caseCache={};
+const getCase=d=>caseCache[d]||(caseCache[d]=genCase(d));
+const cst=d=>mem.cases[d]||(mem.cases[d]={found:[],ans:{c:'',l:'',e:''},hints:0,t:0,solved:false,u:0});
+let curDate=TODAY,CASE=null,caseTick=0;const sel={a:-1,b:-1,drag:false,tap:-1};
+function line(a,b,N){const r1=Math.floor(a/N),c1=a%N,r2=Math.floor(b/N),c2=b%N,dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));if(r1!==r2&&c1!==c2&&Math.abs(r2-r1)!==Math.abs(c2-c1))return null;const out=[];for(let i=0;i<=n;i++)out.push((r1+dr*i)*N+c1+dc*i);return out}
+function paintSel(){const g=$('#wg');if(!g||!CASE)return;const on=new Set(sel.a>=0?(line(sel.a,sel.b,CASE.N)||[sel.a]):sel.tap>=0?[sel.tap]:[]);[...g.children].forEach((d,i)=>d.classList.toggle('s',on.has(i)))}
+function caseStatus(d){const s=mem.cases[d];if(!s||(!s.found.length&&!s.solved&&!s.t))return'new';return s.solved?'closed':'open'}
+function renderCases(){
+ clearInterval(caseTick);sel.a=sel.b=sel.tap=-1;
+ const C=CASE=getCase(curDate),main=$('#caseMain');
+ if(!C){main.innerHTML='<div class="card dossier"><p>this case file is corrupted. pick another day.</p></div>';renderArchive();return}
+ const st=cst(curDate),T=CT[C.type],fw=new Set(st.found.map(f=>f.w)),all=C.place.length,done=C.place.every(p=>fw.has(p.w)),key=C.keyShown||st.keyShown;
+ const fcells=new Set(st.found.flatMap(f=>f.i));
+ const dec=key?`<div class="dec">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch=>`<span><i>${ch}</i>${shiftW(ch,C.k)}</span>`).join('')}</div><p class="soft dnote">top = coded letter, bottom = real letter</p>`:`<p class="dnote">no decoder on hard days. real letter = coded letter shifted <b>forward</b> by the number of letters in the ${T.where}. (z wraps to a)</p>`;
+ main.innerHTML=`<div class="card dossier">
+  <div class="chead"><span class="pill">case #${C.no}</span><span class="pill">${C.type}</span><span class="pill d-${C.diff}">${C.diff}</span><span class="ctime" id="cTime">${fmtT(st.t)}</span></div>
+  <h3>${C.title}</h3><p class="story">${C.story}</p>
+  <div class="wl-h">suspects <b>${fw.size}/${all}</b> found in the grid</div>
+  <div class="words">${C.suspects.map(w=>`<span class="${fw.has(w)?'f':''}">${w}</span>`).join('')}</div>
+  ${st.solved?`<div class="stamp"><b>case closed</b><span>${C.culprit} · ${C.loc} · ${C.ev}</span><small>${fmtT(st.t)} · ${st.hints} hint${st.hints===1?'':'s'}</small></div>`:`
+  <div class="steps3">
+   <label><span>1 · the ${T.who}</span><input id="aC" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mC"></em></label>
+   <label><span>2 · the ${T.where}</span><input id="aL" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mL"></em></label>
+   <label><span>3 · the ${T.what}</span><input id="aE" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mE"></em></label>
+  </div>
+  <div class="decw"><div class="wl-h">evidence decoder</div>${dec}</div>
+  <div class="crow2"><button class="btn" id="cCheck">close the case</button><button class="btn ghost" id="cHint" ${done&&key?'disabled':''}>${done?(key?'no hints left':'hint: show decoder'):'hint: reveal a name'}</button></div>
+  <p class="cmsg" id="cMsg"></p>`}
+ </div>
+ <div class="cboard"><div class="wgrid${done?' done':''}" id="wg" style="grid-template-columns:repeat(${C.N},minmax(0,1fr))">${C.g.map((ch,i)=>`<div class="${fcells.has(i)?'f':''}">${ch}</div>`).join('')}</div>
+  <p class="bnote">${done?'every name found. the glowing letters, read left → right, top → bottom, are the message: a place + a coded word.':'drag across a name, or tap its first + last letter. any direction the level allows.'}</p></div>`;
+ if(!st.solved){
+  [['aC','c'],['aL','l'],['aE','e']].forEach(([id,k])=>{const el=$('#'+id);el.value=st.ans[k]||'';el.oninput=()=>{st.ans[k]=el.value;st.u=Date.now();clearTimeout(ansT);ansT=setTimeout(save,800)}});
+  $('#cCheck').onclick=checkCase;$('#cHint').onclick=hintCase;
+  caseTick=setInterval(()=>{if(document.hidden||$('#v-cases').hidden)return;st.t++;const e=$('#cTime');if(e)e.textContent=fmtT(st.t);if(st.t%20===0)saveLocal()},1000);
+ }
+ bindGrid();renderArchive();
+}
+let ansT=0;
+function bindGrid(){
+ const g=$('#wg');if(!g)return;
+ const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.parentNode===g?[...g.children].indexOf(el):-1};
+ g.onpointerdown=e=>{const i=at(e.clientX,e.clientY);if(i<0)return;e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}
+  if(sel.tap>=0&&sel.tap!==i){const a=sel.tap;sel.tap=-1;return finishSel(a,i)}sel.a=sel.b=i;sel.drag=true;paintSel()};
+ g.onpointermove=e=>{if(!sel.drag)return;const i=at(e.clientX,e.clientY);if(i>=0&&i!==sel.b&&line(sel.a,i,CASE.N)){sel.b=i;paintSel()}};
+ g.onpointerup=g.onpointercancel=()=>{if(!sel.drag)return;sel.drag=false;if(sel.a===sel.b){sel.tap=sel.tap===sel.a?-1:sel.a;sel.a=sel.b=-1;paintSel()}else{const a=sel.a,b=sel.b;sel.a=sel.b=-1;finishSel(a,b)}};
+}
+function finishSel(a,b){
+ const C=CASE,st=cst(curDate),cells=line(a,b,C.N);
+ if(!cells||cells.length<3){paintSel();return}
+ const s=cells.map(i=>C.g[i]).join(''),rs=[...s].reverse().join(''),fw=new Set(st.found.map(f=>f.w));
+ const hit=C.place.find(p=>!fw.has(p.w)&&(p.w===s||p.w===rs));
+ if(hit){st.found.push({w:hit.w,i:cells});st.u=Date.now();save();beep(880,.05);const done=C.place.every(p=>st.found.some(f=>f.w===p.w));if(done){beep(523,.1,'triangle');T2(()=>beep(784,.15,'triangle'),120)}renderCases()}
+ else{beep(180,.08,'sawtooth');const g=$('#wg');cells.forEach(i=>g.children[i].classList.add('x'));setTimeout(()=>{cells.forEach(i=>g.children[i]&&g.children[i].classList.remove('x'))},350);paintSel()}
+}
+const T2=(fn,ms)=>setTimeout(fn,ms);
+function hintCase(){const C=CASE,st=cst(curDate),fw=new Set(st.found.map(f=>f.w)),left=C.place.filter(p=>!fw.has(p.w));
+ if(left.length){const p=left[Math.floor(Math.random()*left.length)];st.found.push({w:p.w,i:p.i,h:1});st.hints++;st.u=Date.now();save();beep(600,.06);renderCases()}
+ else if(!C.keyShown&&!st.keyShown){st.keyShown=true;st.hints++;st.u=Date.now();save();renderCases()}}
+function checkCase(){
+ const C=CASE,st=cst(curDate),ok={C:norm(st.ans.c)===C.culprit,L:norm(st.ans.l)===C.loc,E:norm(st.ans.e)===C.ev};
+ for(const k in ok){const m=$('#m'+k);m.textContent=ok[k]?'✓':(norm(st.ans[k.toLowerCase()])?'✗':'');m.className=ok[k]?'ok':'no'}
+ if(ok.C&&ok.L&&ok.E){st.solved=true;st.u=Date.now();save();beep(523,.12,'triangle');T2(()=>beep(659,.12,'triangle'),130);T2(()=>beep(784,.25,'triangle'),260);renderCases();header()}
+ else{beep(160,.15,'sawtooth');$('#cMsg').textContent=`${Object.values(ok).filter(Boolean).length}/3 right. keep digging.`}
+}
+function renderArchive(){
+ let h='';for(let i=0;i<14;i++){const d=addDays(TODAY,-i),m=caseMeta(d),s=caseStatus(d);h+=`<button class="card arc${d===curDate?' on':''}" data-d="${d}"><small>${i===0?'today':d.slice(5)}</small><b>#${m.no}</b><span>${m.type} · ${m.diff}</span><em class="st-${s}">${s==='closed'?'✓ closed':s==='open'?'in progress':'new'}</em></button>`}
+ $('#arch').innerHTML=h;
+}
+$('#arch').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDate=b.dataset.d;saveLocal();renderCases();$('#v-cases').scrollIntoView({behavior:'smooth'})};
+const casesClosed=()=>Object.values(mem.cases).filter(c=>c.solved).length;
+
+/* ---- gist sync ---- */
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const FILE='cortex-save.json',CAN_SYNC=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+let tok=LS.get('cortex.tok'),gid=LS.get('cortex.gid'),sync={s:tok?'idle':'off',at:+LS.get('cortex.syncAt')||0,err:''},syncing=false,again=false,pushT=0;
+async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+ if(!r.ok)throw new Error(r.status===401?'github rejected the token (401). make a new one':r.status===404?'save gist not found (404). disconnect + reconnect':r.status===403?'github said no (403). rate limit or token missing gist access':'github error '+r.status);return r.status===204?null:r.json()}
+const syncable=()=>({v:1,t:mem.meta.t||0,days:mem.days,best:mem.best,lvl:mem.lvl,train:mem.train,cases:mem.cases,goal:mem.prefs.goal,auto:mem.prefs.auto});
+function mergeIn(o){
+ if(!o||typeof o!=='object')return;
+ for(const k in o.days||{}){const b=o.days[k];if(!b||!b.g)continue;const a=mem.days[k];if(!a){mem.days[k]=b;continue}for(const id in b.g)if(!a.g[id])a.g[id]=b.g[id];const L=dailyList(k);if(!a.age&&L.every(x=>a.g[x]))a.age=Math.round(L.reduce((s,x)=>s+a.g[x].age,0)/L.length)}
+ for(const id in o.best||{}){const v=o.best[id],c=mem.best[id];if(GAMES[id]&&typeof v==='number'&&(c==null||(GAMES[id].lower?v<c:v>c)))mem.best[id]=v}
+ const seen=new Set(mem.train.map(t=>t.t+t.id));(o.train||[]).forEach(t=>{if(t&&!seen.has(t.t+t.id)){mem.train.push(t);seen.add(t.t+t.id)}});mem.train.sort((a,b)=>(a.t||0)-(b.t||0));if(mem.train.length>400)mem.train=mem.train.slice(-400);
+ for(const k in o.cases||{}){const b=o.cases[k];if(!b||!Array.isArray(b.found))continue;const a=mem.cases[k];if(!a){mem.cases[k]=b;continue}const fw=new Set(a.found.map(f=>f.w));b.found.forEach(f=>{if(!fw.has(f.w)){a.found.push(f);fw.add(f.w)}});a.solved=!!(a.solved||b.solved);a.hints=Math.max(a.hints||0,b.hints||0);a.t=Math.max(a.t||0,b.t||0);a.keyShown=!!(a.keyShown||b.keyShown);if((b.u||0)>(a.u||0)){a.ans=b.ans||a.ans;a.u=b.u}}
+ if((o.t||0)>(mem.meta.t||0)){if(o.lvl)mem.lvl=o.lvl;if(o.goal)mem.prefs.goal=o.goal;if(o.auto!=null)mem.prefs.auto=o.auto;mem.meta.t=o.t}
+ saveLocal();
+}
+async function readRemote(){const g=await gh('/gists/'+gid);const f=g.files&&g.files[FILE];if(!f)return null;let txt=f.content;if(f.truncated)txt=await(await fetch(f.raw_url,{cache:'no-store'})).text();try{return JSON.parse(txt)}catch(e){return null}}
+async function syncNow(){
+ if(!tok||!gid)return;if(syncing){again=true;return}syncing=true;setSync('busy');
+ try{const before=JSON.stringify(syncable());mergeIn(await readRemote());await gh('/gists/'+gid,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(syncable())}}})});
+  sync.at=Date.now();LS.set('cortex.syncAt',String(sync.at));setSync('ok');if(JSON.stringify(syncable())!==before&&!playing)refreshView()}
+ catch(e){setSync('err',e.message)}
+ syncing=false;if(again){again=false;syncNow()}
+}
+async function connectSync(t){
+ tok=t.trim();if(!tok)return;setSync('busy');
+ try{const list=await gh('/gists?per_page=100');const g=list.find(x=>x.files&&x.files[FILE]);
+  if(g)gid=g.id;else gid=(await gh('/gists',{method:'POST',body:JSON.stringify({description:'cortex.exe save file (auto-synced, dont edit)',public:false,files:{[FILE]:{content:JSON.stringify(syncable())}}})})).id;
+  LS.set('cortex.tok',tok);LS.set('cortex.gid',gid);await syncNow()}
+ catch(e){tok=gid=null;setSync('err',e.message)}
+}
+function disconnectSync(){LS.set('cortex.tok',null);LS.set('cortex.gid',null);tok=gid=null;setSync('off')}
+function schedulePush(){if(!tok||!gid)return;clearTimeout(pushT);pushT=setTimeout(syncNow,3000);setSync('dirty')}
+function setSync(s,err){sync.s=s;sync.err=err||'';const dot=$('#sdot');if(dot)dot.className='sdot '+s;if(!$('#v-sync').hidden)renderSync()}
+function renderSync(){
+ const on=!!(tok&&gid);$('#syncSetup').hidden=on||!CAN_SYNC;$('#syncOn').hidden=!on;$('#syncNa').hidden=CAN_SYNC;
+ const ago=sync.at?Math.max(0,Math.round((Date.now()-sync.at)/60000)):null;
+ $('#syncStatus').innerHTML=!CAN_SYNC?'<b>sync off here</b>':sync.s==='err'?`<b class="no">sync error</b> · ${esc(sync.err)}`:on?`<b class="ok">connected</b> · ${sync.s==='busy'?'syncing…':sync.s==='dirty'?'changes waiting to upload…':ago===null?'not synced yet':ago<1?'synced just now':`last synced ${ago}m ago`}`:'<b>not connected</b> on this device';
+}
+$('#syncForm').onsubmit=e=>{e.preventDefault();connectSync($('#tokIn').value);$('#tokIn').value=''};
+$('#syncNowBtn').onclick=()=>syncNow();
+let offArmed=false;$('#syncOff').onclick=e=>{if(!offArmed){offArmed=true;e.target.textContent='tap again to disconnect';setTimeout(()=>{offArmed=false;e.target.textContent='disconnect this device'},3000);return}offArmed=false;e.target.textContent='disconnect this device';disconnectSync()};
+document.addEventListener('visibilitychange',()=>{if(!tok||!gid)return;if(document.visibilityState==='visible')syncNow();else if(sync.s==='dirty'){clearTimeout(pushT);syncNow()}});
+function refreshView(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'today')}
+
+route();setSync(sync.s);if(tok&&gid)syncNow();
+document.addEventListener('click',e=>{if(e.target.closest('[data-today]')){curDate=TODAY}});
 }
 </script>
 </body>
