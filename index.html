@@ -211,7 +211,7 @@ td b{color:var(--acc2)}
 
 <style>
 .cwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
-@media (max-width:900px){.cwrap{grid-template-columns:1fr}}
+@media (max-width:900px){.cwrap{grid-template-columns:1fr}.cboard{order:-1}}
 .dossier{padding:16px 18px}
 .chead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pill.d-easy{background:rgba(47,154,98,.14);color:var(--up)}.pill.d-hard{background:rgba(207,74,66,.12);color:var(--down)}
@@ -247,6 +247,23 @@ td b{color:var(--acc2)}
 .wgrid.done div:not(.f){color:#8dffb4;text-shadow:0 0 10px rgba(111,255,158,.8)}
 .bnote{margin:10px 4px 0;font-size:12px;color:#fff;text-shadow:0 1px 2px #0007}
 @media (max-width:600px){.cboard{padding:6px;border-radius:16px}.wgrid{padding:5px;gap:1px}.dec{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.notep{padding:16px 18px;margin-bottom:18px}
+.nhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.nhead small{color:var(--mute);font-size:11px}.nhead h3{margin:0;font-size:17px;letter-spacing:-.03em}
+.nsub{margin:4px 0 12px;font-size:12.5px;color:var(--soft)}
+.note{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2130,#120f16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 30px rgba(173,117,162,.2)}
+.nw{display:flex;gap:4px}
+.nb{width:30px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font)}
+.nb b{display:block;width:100%;height:30px;line-height:30px;text-align:center;font-size:19px;font-weight:800;color:#f3dcef;border-bottom:2px solid rgba(216,169,207,.45);text-shadow:0 0 12px rgba(215,155,203,.6)}
+.nb small{font-size:9.5px;color:#7a7383}
+.nb.prog b{border-bottom-color:#f0b35e}.nb.ok b{border-bottom-color:#6fd39a}
+.nb.cur b{background:rgba(216,169,207,.18);border-radius:6px 6px 0 0}.nb.cur small{color:#d8a9cf;font-weight:700}
+.nb.pop b{animation:pop .6s cubic-bezier(.2,.8,.2,1)}@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.3)}}
+.note.done .nb b{color:#8dffb4;text-shadow:0 0 12px rgba(111,255,158,.7)}
+.bks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bk{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:600 12px var(--font);cursor:pointer}.bk.on{background:linear-gradient(160deg,#ad75a2,#76546f);color:#fff;border-color:transparent}.bk[disabled]{opacity:.45;cursor:default}
+.tag{margin-top:12px;font-size:12.5px;padding:8px 12px;border-radius:12px;border:1px dashed var(--acc);color:var(--ink)}.tag b{color:var(--acc2)}
+.notemini{font-size:13px;letter-spacing:.18em;color:var(--acc2);font-weight:700;word-break:break-word}
+@media (max-width:600px){.nb{width:22px}.nb b{height:24px;line-height:24px;font-size:15px}.note{gap:6px 12px;padding:10px}}
 .arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:18px}
 .arc{display:grid;gap:1px;text-align:left;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
 .arc.on{border-color:rgba(173,117,162,.6)!important;box-shadow:var(--shadow-lift)}
@@ -254,10 +271,9 @@ td b{color:var(--acc2)}
 .arc em{font-style:normal;font-size:11px;font-weight:700}.st-closed{color:var(--up)}.st-open{color:var(--acc2)}.st-new{color:var(--mute)}
 </style>
   <section class="view" id="v-cases" hidden>
-    <h2>cold cases</h2><p class="sub">new case every day. find every suspect in the grid. the one name u can't find did it. once they're all found, the leftover letters spell a place + a coded word. decode it to crack the case. mon/tue easy, wed/thu medium, fri–sun hard.</p>
+    <h2>cold cases</h2><p class="sub">word-search murder cases that add up to one big mystery. each case: find every room in the grid. the one u can't find is the crime scene. the leftover letters spell the killer, then the victim. solve it and one letter of the killer's note fills in. cases get harder as the book goes on.</p>
+    <div class="card notep" id="notePanel"></div>
     <div class="cwrap" id="caseMain"></div>
-    <h3 style="margin:22px 0 0;font-size:14px">case archive · last 14 days</h3>
-    <div class="arch" id="arch"></div>
   </section>
 
 <style>
@@ -360,6 +376,7 @@ const KEY='cortex.v1';
 let mem={days:{},best:{},prefs:{},lvl:{},train:[],cases:{},meta:{t:0}};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);mem={days:o.days||{},best:o.best||{},prefs:o.prefs||{},lvl:o.lvl||{},train:o.train||[],cases:o.cases||{},meta:o.meta||{t:0}}}}catch(e){}
 mem.train.forEach((x,i)=>{if(!x.t)x.t=i+1});
+for(const k in mem.cases)if(!/^v\d+-\d+$/.test(k))delete mem.cases[k];
 const lvl=id=>mem.lvl[id]||1;
 const goal=()=>mem.prefs.goal||21;
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
@@ -443,9 +460,10 @@ function renderToday(){
  else{const top=wk.filter(x=>x.avg>gl).slice(0,2);
   c=top.length?`<p>weakest lately (last 2 wks of dailies):</p>${top.map(x=>`<div class="crow"><span><b>${GAMES[x.id].name}</b> avg ${x.avg} · training at lv ${lvl(x.id)}</span><button class="btn ghost sm" data-play="${x.id}">train</button></div>`).join('')}`:`<p>every test is at or under ur goal of ${gl}. lower ur goal in stats or just keep it locked in.</p>`;
   const untried=IDS.filter(id=>!wk.find(x=>x.id===id));if(untried.length)c+=`<p class="soft">no daily data yet for: ${untried.map(id=>GAMES[id].name).join(', ')}</p>`}
- {const cm=caseMeta(TODAY),cs=caseStatus(TODAY),ss=mem.cases[TODAY];$('#caseCard').innerHTML=`<div class="crow" style="border:0;padding:0"><span><b>cold case #${cm.no}</b> · ${cm.type} · ${cm.diff} · ${cs==='closed'?'<span class="ok">closed in '+fmtT(ss.t)+'</span>':cs==='open'?'in progress':'new case today'}</span><a class="btn ghost sm" href="#cases" data-today="1" style="text-decoration:none">${cs==='open'?'resume':cs==='closed'?'view':'open file'}</a></div>`}
+ {const cb=[...BOOKS.keys()].filter(bookOpen).pop(),n=solvedIn(cb),L=caseCount(cb),filled=(()=>{let ix=0;return BOOKS[cb].note.split(' ').map(w=>[...w].map(()=>{const i=ix++,x=mem.cases[caseId(cb,i)];return x&&x.solved?noteLetters(cb)[i]:'_'}).join('')).join(' ')})();$('#caseCard').innerHTML=`<div class="crow" style="border:0;padding:0;align-items:flex-start"><span><b>cold cases · vol ${cb+1}</b> · ${n}/${L} letters<br><span class="notemini">${filled}</span></span><a class="btn ghost sm" href="#cases" data-cb="${cb}" style="text-decoration:none;flex:none">${n?'keep going':'start'}</a></div>`}
  $('#coach').innerHTML=`<h3>coach <span class="pill${tn>=2?' done':''}">${tn} training run${tn===1?'':'s'} today</span></h3>${c}`;
 }
+$('#caseCard').onclick=e=>{const a=e.target.closest('[data-cb]');if(a){const b=+a.dataset.cb;curBook=b;curIx=nextOpen(b);mem.prefs.cbook=b;mem.prefs.ccase=curIx;saveLocal()}};
 $('#coach').onclick=e=>{const b=e.target.closest('[data-play]');if(b)startGame(b.dataset.play,'train')};
 $('#runBtn').onclick=()=>{const L=dailyList(TODAY),d=day(TODAY),n=L.find(x=>!d.g[x]);if(n)startGame(n,'daily')};
 
@@ -601,59 +619,47 @@ function reveal(){
   $('#pad').innerHTML=`<div class="padrow"><button id="hm">home</button><button class="dim" id="sx">stats</button></div>`;$('#hm').onclick=()=>go('today');$('#sx').onclick=()=>go('stats')},350*(lines.length+2));
 }
 
-/* ---- cold cases: generator ---- */
+/* ---- cold cases: casebooks (kill-grid style) ---- */
 const NAMES='ADA ARLO AUGUST BEA BRUNO CALLUM CASPER CLEO DAPHNE DESMOND DMITRI EDIE ELENA ENZO FELIX FLORA GIDEON GRETA HAZEL HUGO IMOGEN IRIS IVY JASPER JUNE KAI KONRAD LENA LIONEL LUCIA MABEL MARCUS MILO MIRA NADIA NOOR ODETTE OTTO OSCAR PERCY PRIYA QUINN RAFAEL REX ROSA RUFUS SADIE SILAS SOREN THEA TOBIAS URSULA VERA VIOLET WALLACE WANDA XAVIER YARA YUKI ZORA ZANE BASIL CORA DOMINIC ESME FINN GUS HANK INES JUDE LEO MAEVE NELL OLIVE PIPER REMY SAUL TESS VIGGO WREN'.split(' ');
-const CT={
- homicide:{who:'killer',where:'crime scene',what:'weapon',
-  locs:'LIBRARY CELLAR GREENHOUSE BALLROOM STABLES ATTIC CHAPEL KITCHEN BOATHOUSE VINEYARD GAZEBO OBSERVATORY WINERY LAUNDRY'.split(' '),
-  evs:'SCARF TROPHY HAMMER POISON ANCHOR CROWBAR DAGGER TEAPOT SHOVEL CORKSCREW KETTLEBELL ICEPICK HARPOON ARROW SICKLE PITCHFORK'.split(' '),
-  places:['hollow pines manor','the vantablack hotel','saltmarsh lodge','the gilded tram','ravenhill estate','the midnight express','the copper kettle inn','a lakeside chateau'],
-  people:['lord ashby','madame vell','dr. orsini','the old groundskeeper','auntie marguerite','professor hale','the night porter','captain brask'],
-  story:(p,v,e,n)=>`${v} was found dead at ${p} after ${e}. ${n} guests had motive and none have alibis. find every name in the grid. the killer is the one u can't find.`},
- heist:{who:'mastermind',where:'hideout',what:'stolen item',
-  locs:'WAREHOUSE MARINA BAKERY ARCADE LIGHTHOUSE GARAGE LAUNDROMAT SAWMILL SUBWAY JUNKYARD FERRY CANNERY DINER TUNNEL'.split(' '),
-  evs:'DIAMOND TIARA PAINTING MICROCHIP VIOLIN CROWN STATUE LEDGER MANUSCRIPT SAPPHIRE METEORITE SCEPTER PEARLS FOSSIL'.split(' '),
-  places:['the halvorsen vault','gallery nine','the city mint','pemberton & daughters jewelers','the natural history wing','a private yacht in the bay','the auction house on 5th','the old railway bank'],
-  people:[''],
-  story:(p,v,e,n)=>`${p} got cleaned out during ${e}. ${n} people knew the alarm codes. find every name in the grid. the one that's missing is the mastermind.`},
- espionage:{who:'double agent',where:'meeting point',what:'target',
-  locs:'TRAINYARD MUSEUM AQUARIUM ROOFTOP CASINO EMBASSY PLANETARIUM CATHEDRAL OPERAHOUSE CEMETERY HARBOR BELLTOWER AIRFIELD'.split(' '),
-  evs:'AMBASSADOR SATELLITE BLUEPRINT CODEBOOK SENATOR REACTOR PROTOTYPE PASSCODE COURIER ARCHIVE MAINFRAME SCIENTIST'.split(' '),
-  places:['the ministry of weather','a quantum lab outside the city','the embassy night desk','orbital dynamics inc','the cipher bureau','a satellite startup','the harbor customs office','the national observatory'],
-  people:[''],
-  story:(p,v,e,n)=>`someone at ${p} has been leaking secrets since ${e}. ${n} people have clearance. find every name in the grid. the missing one is the double agent.`}
-};
-const EVENTS=['the midnight toast','a thunderstorm blackout','the reading of the will','a masquerade dinner','the charity auction','a snowed-in weekend','the fireworks show','the power cut at 11:40'];
-const DIFF={easy:{n:9,dirs:3,key:'show'},med:{n:11,dirs:5,key:'show'},hard:{n:12,dirs:8,key:'hide'}};
+const ROOMS='ATTIC CELLAR LIBRARY PANTRY PARLOR STUDY KITCHEN BALLROOM CHAPEL GARDEN GAZEBO STABLES ORCHARD FOYER LOFT VAULT TOWER CRYPT LARDER NURSERY GALLERY DUNGEON SCULLERY BOATHOUSE GREENHOUSE TERRACE BALCONY BELFRY GARAGE WORKSHOP LAUNDRY ICEHOUSE MAZE POND WELL SHED BARN DOCK PIER CABIN LODGE HALLWAY STAIRWELL CLOSET ARMORY SALON LOUNGE DEN OFFICE BASEMENT COURTYARD FOUNTAIN VINEYARD CHIMNEY ROOFTOP SUNROOM BILLIARDS THEATER SAUNA KENNEL AVIARY APIARY GROTTO MOAT GATEHOUSE'.split(' ');
+const BOOKS=[
+ {title:'the blackwater letters',place:'blackwater hall',note:'I HID IN PLAIN SIGHT THE WHOLE TIME'},
+ {title:'the winter ledger',place:'the frostmere hotel',note:'EVERY GRID WAS A LETTER TO YOU'},
+ {title:'the red thread',place:'ravenhill estate',note:'YOU CROSSED ME OUT A HUNDRED TIMES'},
+ {title:'the empty chair',place:'the gilded tram line',note:'LOOK FOR THE NAME THAT IS NEVER THERE'},
+ {title:'the last page',place:'saltmarsh lodge',note:'THIS NOTE WAS THE LAST CLUE DETECTIVE'}
+];
+const EVENTS=['the midnight toast','a thunderstorm blackout','the reading of the will','a masquerade dinner','the charity auction','a snowed-in weekend','the fireworks show','the power cut at 11:40','the séance','a card game that ran too late'];
+const DIFF={easy:{n:9,dirs:3},med:{n:10,dirs:5},hard:{n:12,dirs:8}};
 const DIRS=[[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]];
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
-const shiftW=(w,k)=>[...w].map(ch=>String.fromCharCode((ch.charCodeAt(0)-65+k+2600)%26+65)).join('');
-const dayIdx=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getDay()};
-const caseNo=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(2026,0,1))/864e5)+1};
-const caseMeta=s=>{const r=rngOf('case'+s);return{date:s,type:pick(r,['homicide','heist','espionage']),diff:['hard','easy','easy','med','med','hard','hard'][dayIdx(s)],no:caseNo(s)}};
+const noteLetters=b=>BOOKS[b].note.replace(/[^A-Z]/g,'');
+const caseCount=b=>noteLetters(b).length;
+const caseDiff=(b,i)=>{const f=i/caseCount(b);return f<1/3?'easy':f<2/3?'med':'hard'};
+const caseId=(b,i)=>`v${b+1}-${i+1}`;
 function occurs(g,N,w){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of DIRS){let i=0;for(;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i;if(rr<0||rr>=N||cc<0||cc>=N||g[rr*N+cc]!==w[i])break}if(i===w.length)return true}return false}
-function genCase(s){
- const m=caseMeta(s),T=CT[m.type],D=DIFF[m.diff],N=D.n;
+function genCase(b,ix){
+ const diff=caseDiff(b,ix),D=DIFF[diff],N=D.n,letter=noteLetters(b)[ix],B=BOOKS[b];
  for(let att=0;att<300;att++){
-  const r=rngOf('case'+s+'#'+att);
-  const loc=pick(r,T.locs),ev=pick(r,T.evs),k=D.key==='show'?(m.diff==='easy'?1:ri(r,2,5)):(loc.length%26);
-  const coded=shiftW(ev,-k),msg=r()<.5?loc+coded:coded+loc,M=msg.length;
-  const pool=shuffle(r,NAMES),culprit=pool[0],g=Array(N*N).fill(''),place=[];let empty=N*N;
+  const r=rngOf('kg'+b+'-'+ix+'#'+att);
+  const killer=pick(r,NAMES.filter(n=>n.includes(letter)));let victim=pick(r,NAMES);while(victim===killer)victim=pick(r,NAMES);
+  const pos=[...killer].map((ch,i)=>ch===letter?i:-1).filter(i=>i>=0),k=pick(r,pos)+1;
+  const msg=killer+victim,M=msg.length;
+  const pool=shuffle(r,ROOMS.filter(w=>w.length<=N)),scene=pool[0],g=Array(N*N).fill(''),place=[];let empty=N*N;
   for(let pass=0;pass<3&&empty>M;pass++)for(const w of pool.slice(1)){
-   const rem=empty-M;if(!rem)break;if(w.length>N||place.some(p=>p.w===w))continue;
+   const rem=empty-M;if(!rem)break;if(place.some(p=>p.w===w))continue;
    const cands=[];
    for(let rr=0;rr<N;rr++)for(let cc=0;cc<N;cc++)for(let d=0;d<D.dirs;d++){const[dr,dc]=DIRS[d],er=rr+dr*(w.length-1),ec=cc+dc*(w.length-1);if(er<0||er>=N||ec<0||ec>=N)continue;let nw=0,ok=true;for(let i=0;i<w.length;i++){const ch=g[(rr+dr*i)*N+cc+dc*i];if(ch==='')nw++;else if(ch!==w[i]){ok=false;break}}if(ok&&nw>0&&nw<=rem)cands.push([rr,cc,dr,dc,nw])}
    if(!cands.length)continue;
    const exact=cands.filter(c=>c[4]===rem),c=exact.length&&(rem<=10||r()<.25)?pick(r,exact):pick(r,cands);
-   const cells=[];for(let i=0;i<w.length;i++){const ix=(c[0]+c[2]*i)*N+c[1]+c[3]*i;g[ix]=w[i];cells.push(ix)}
+   const cells=[];for(let i=0;i<w.length;i++){const p=(c[0]+c[2]*i)*N+c[1]+c[3]*i;g[p]=w[i];cells.push(p)}
    empty-=c[4];place.push({w,i:cells});
   }
   if(empty!==M||place.length<6)continue;
   let j=0;for(let i=0;i<N*N;i++)if(g[i]==='')g[i]=msg[j++];
-  if(occurs(g,N,culprit))continue;
-  const suspects=[...place.map(p=>p.w),culprit].sort(),pl=pick(r,T.places);
-  return{...m,N,g,place,culprit,loc,ev,coded,k,keyShown:D.key==='show',msg,suspects,att,
-   title:pl,story:T.story(pl,pick(r,T.people),pick(r,EVENTS),suspects.length)};
+  if(occurs(g,N,scene))continue;
+  return{id:caseId(b,ix),b,ix,no:ix+1,diff,N,g,place,scene,killer,victim,k,letter,rooms:[...place.map(p=>p.w),scene].sort(),att,
+   story:`case ${ix+1} of ${caseCount(b)} at ${B.place}. someone didn't survive ${pick(r,EVENTS)}. every room in the house is on the list, but one of them isn't in the grid. that's the crime scene. find the rest and the leftover letters spell the killer, then the victim.`};
  }
  return null;
 }
@@ -663,44 +669,60 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const norm=s=>(s||'').toUpperCase().replace(/[^A-Z]/g,'');
 const caseCache={};
-const getCase=d=>caseCache[d]||(caseCache[d]=genCase(d));
-const cst=d=>mem.cases[d]||(mem.cases[d]={found:[],ans:{c:'',l:'',e:''},hints:0,t:0,solved:false,u:0});
-let curDate=TODAY,CASE=null,caseTick=0;const sel={a:-1,b:-1,drag:false,tap:-1};
+const getCase=(b,i)=>{const id=caseId(b,i);return caseCache[id]||(caseCache[id]=genCase(b,i))};
+const cst=id=>mem.cases[id]||(mem.cases[id]={found:[],ans:{s:'',k:'',v:''},hints:0,t:0,solved:false,u:0});
+const solvedIn=b=>{let n=0;for(let i=0;i<caseCount(b);i++){const s=mem.cases[caseId(b,i)];if(s&&s.solved)n++}return n};
+const bookDone=b=>solvedIn(b)===caseCount(b);
+const bookOpen=b=>b===0||bookDone(b-1);
+const nextOpen=b=>{for(let i=0;i<caseCount(b);i++){const s=mem.cases[caseId(b,i)];if(!s||!s.solved)return i}return 0};
+let curBook=Math.min(mem.prefs.cbook||0,BOOKS.length-1),curIx=mem.prefs.ccase||0,CASE=null,caseTick=0,ansT=0;
+if(!bookOpen(curBook))curBook=0;if(curIx>=caseCount(curBook))curIx=0;
+const sel={a:-1,b:-1,drag:false,tap:-1};
 function line(a,b,N){const r1=Math.floor(a/N),c1=a%N,r2=Math.floor(b/N),c2=b%N,dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));if(r1!==r2&&c1!==c2&&Math.abs(r2-r1)!==Math.abs(c2-c1))return null;const out=[];for(let i=0;i<=n;i++)out.push((r1+dr*i)*N+c1+dc*i);return out}
 function paintSel(){const g=$('#wg');if(!g||!CASE)return;const on=new Set(sel.a>=0?(line(sel.a,sel.b,CASE.N)||[sel.a]):sel.tap>=0?[sel.tap]:[]);[...g.children].forEach((d,i)=>d.classList.toggle('s',on.has(i)))}
-function caseStatus(d){const s=mem.cases[d];if(!s||(!s.found.length&&!s.solved&&!s.t))return'new';return s.solved?'closed':'open'}
+function goCase(b,i){curBook=b;curIx=i;mem.prefs.cbook=b;mem.prefs.ccase=i;saveLocal();renderCases()}
+function renderNote(){
+ const b=curBook,B=BOOKS[b],L=noteLetters(b);let ix=0;
+ const words=B.note.split(' ').map(w=>`<span class="nw">${[...w].map(()=>{const i=ix++,s=mem.cases[caseId(b,i)],ok=s&&s.solved,prog=s&&!ok&&(s.found.length||s.t);return`<button class="nb${ok?' ok':''}${prog?' prog':''}${i===curIx?' cur':''}" data-ix="${i}" aria-label="case ${i+1}${ok?', solved':''}"><b>${ok?L[i]:''}</b><small>${i+1}</small></button>`}).join('')}</span>`).join('');
+ const done=bookDone(b),books=BOOKS.map((x,j)=>`<button class="bk${j===b?' on':''}" data-bk="${j}" ${bookOpen(j)?'':'disabled'}>${bookOpen(j)?`vol ${j+1}${bookDone(j)?' ✓':''}`:`vol ${j+1} 🔒`}</button>`).join('');
+ $('#notePanel').innerHTML=`<div class="nhead"><div><small>casebook vol ${b+1}</small><h3>${B.title}</h3></div><span class="pill${done?' done':''}">${solvedIn(b)}/${L.length} letters</span></div>
+  <p class="nsub">${done?'note complete. the killer signed off. next casebook unlocked.':'the killer left a note. every solved case fills in one blank. tap any blank to open its case.'}</p>
+  <div class="note${done?' done':''}">${words}</div><div class="bks">${books}</div>`;
+}
 function renderCases(){
- clearInterval(caseTick);sel.a=sel.b=sel.tap=-1;
- const C=CASE=getCase(curDate),main=$('#caseMain');
- if(!C){main.innerHTML='<div class="card dossier"><p>this case file is corrupted. pick another day.</p></div>';renderArchive();return}
- const st=cst(curDate),T=CT[C.type],fw=new Set(st.found.map(f=>f.w)),all=C.place.length,done=C.place.every(p=>fw.has(p.w)),key=C.keyShown||st.keyShown;
- const fcells=new Set(st.found.flatMap(f=>f.i));
- const dec=key?`<div class="dec">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch=>`<span><i>${ch}</i>${shiftW(ch,C.k)}</span>`).join('')}</div><p class="soft dnote">top = coded letter, bottom = real letter</p>`:`<p class="dnote">no decoder on hard days. real letter = coded letter shifted <b>forward</b> by the number of letters in the ${T.where}. (z wraps to a)</p>`;
+ clearInterval(caseTick);sel.a=sel.b=sel.tap=-1;renderNote();
+ const C=CASE=getCase(curBook,curIx),main=$('#caseMain');
+ if(!C){main.innerHTML='<div class="card dossier"><p>this case file is corrupted. pick another blank.</p></div>';return}
+ const st=cst(C.id),fw=new Set(st.found.map(f=>f.w)),all=C.place.length,done=C.place.every(p=>fw.has(p.w)),fcells=new Set(st.found.flatMap(f=>f.i));
+ const nx=(()=>{for(let i=1;i<=caseCount(curBook);i++){const j=(curIx+i)%caseCount(curBook),s=mem.cases[caseId(curBook,j)];if(!s||!s.solved)return j}return -1})();
  main.innerHTML=`<div class="card dossier">
-  <div class="chead"><span class="pill">case #${C.no}</span><span class="pill">${C.type}</span><span class="pill d-${C.diff}">${C.diff}</span><span class="ctime" id="cTime">${fmtT(st.t)}</span></div>
-  <h3>${C.title}</h3><p class="story">${C.story}</p>
-  <div class="wl-h">suspects <b>${fw.size}/${all}</b> found in the grid</div>
-  <div class="words">${C.suspects.map(w=>`<span class="${fw.has(w)?'f':''}">${w}</span>`).join('')}</div>
-  ${st.solved?`<div class="stamp"><b>case closed</b><span>${C.culprit} · ${C.loc} · ${C.ev}</span><small>${fmtT(st.t)} · ${st.hints} hint${st.hints===1?'':'s'}</small></div>`:`
+  <div class="chead"><span class="pill">case ${C.no}/${caseCount(curBook)}</span><span class="pill d-${C.diff}">${C.diff}</span><span class="ctime" id="cTime">${fmtT(st.t)}</span></div>
+  <p class="story">${C.story}</p>
+  <div class="wl-h">rooms <b>${fw.size}/${all}</b> found · ${C.rooms.length} on the list</div>
+  <div class="words">${C.rooms.map(w=>`<span class="${fw.has(w)?'f':''}">${w}</span>`).join('')}</div>
+  <div class="tag"><b>evidence tag</b> this case's note letter = letter <b>#${C.k}</b> of the killer's name</div>
+  ${st.solved?`<div class="stamp"><b>case closed</b><span>${C.killer} killed ${C.victim} in the ${C.scene}</span><small>note letter: <b>${C.letter}</b> · ${fmtT(st.t)} · ${st.hints} hint${st.hints===1?'':'s'}</small></div>
+  <div class="crow2">${nx>=0?`<button class="btn" id="cNext">next open case (${nx+1})</button>`:''}</div>`:`
   <div class="steps3">
-   <label><span>1 · the ${T.who}</span><input id="aC" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mC"></em></label>
-   <label><span>2 · the ${T.where}</span><input id="aL" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mL"></em></label>
-   <label><span>3 · the ${T.what}</span><input id="aE" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mE"></em></label>
+   <label><span>1 · crime scene (the missing room)</span><input id="aS" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mS"></em></label>
+   <label><span>2 · killer (first leftover name)</span><input id="aK" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mK"></em></label>
+   <label><span>3 · victim (second leftover name)</span><input id="aV" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="mV"></em></label>
   </div>
-  <div class="decw"><div class="wl-h">evidence decoder</div>${dec}</div>
-  <div class="crow2"><button class="btn" id="cCheck">close the case</button><button class="btn ghost" id="cHint" ${done&&key?'disabled':''}>${done?(key?'no hints left':'hint: show decoder'):'hint: reveal a name'}</button></div>
+  <div class="crow2"><button class="btn" id="cCheck">close the case</button><button class="btn ghost" id="cHint" ${done&&st.split?'disabled':''}>${done?(st.split?'no hints left':'hint: split the names'):'hint: reveal a room'}</button></div>
+  ${st.split?`<p class="cmsg">the killer's name is ${C.killer.length} letters long.</p>`:''}
   <p class="cmsg" id="cMsg"></p>`}
  </div>
  <div class="cboard"><div class="wgrid${done?' done':''}" id="wg" style="grid-template-columns:repeat(${C.N},minmax(0,1fr))">${C.g.map((ch,i)=>`<div class="${fcells.has(i)?'f':''}">${ch}</div>`).join('')}</div>
-  <p class="bnote">${done?'every name found. the glowing letters, read left → right, top → bottom, are the message: a place + a coded word.':'drag across a name, or tap its first + last letter. any direction the level allows.'}</p></div>`;
- if(!st.solved){
-  [['aC','c'],['aL','l'],['aE','e']].forEach(([id,k])=>{const el=$('#'+id);el.value=st.ans[k]||'';el.oninput=()=>{st.ans[k]=el.value;st.u=Date.now();clearTimeout(ansT);ansT=setTimeout(save,800)}});
+  <p class="bnote">${done?'every room found. the glowing letters, read left → right, top → bottom, spell the killer then the victim.':'drag across a room, or tap its first + last letter.'}</p></div>`;
+ if(st.solved){const n=$('#cNext');if(n)n.onclick=()=>goCase(curBook,nx)}
+ else{
+  [['aS','s'],['aK','k'],['aV','v']].forEach(([id,k])=>{const el=$('#'+id);el.value=st.ans[k]||'';el.oninput=()=>{st.ans[k]=el.value;st.u=Date.now();clearTimeout(ansT);ansT=setTimeout(save,800)}});
   $('#cCheck').onclick=checkCase;$('#cHint').onclick=hintCase;
   caseTick=setInterval(()=>{if(document.hidden||$('#v-cases').hidden)return;st.t++;const e=$('#cTime');if(e)e.textContent=fmtT(st.t);if(st.t%20===0)saveLocal()},1000);
  }
- bindGrid();renderArchive();
+ bindGrid();
 }
-let ansT=0;
+$('#notePanel').onclick=e=>{const n=e.target.closest('[data-ix]'),bk=e.target.closest('[data-bk]');if(n)goCase(curBook,+n.dataset.ix);else if(bk&&!bk.disabled){const b=+bk.dataset.bk;goCase(b,nextOpen(b))}};
 function bindGrid(){
  const g=$('#wg');if(!g)return;
  const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.parentNode===g?[...g.children].indexOf(el):-1};
@@ -709,30 +731,26 @@ function bindGrid(){
  g.onpointermove=e=>{if(!sel.drag)return;const i=at(e.clientX,e.clientY);if(i>=0&&i!==sel.b&&line(sel.a,i,CASE.N)){sel.b=i;paintSel()}};
  g.onpointerup=g.onpointercancel=()=>{if(!sel.drag)return;sel.drag=false;if(sel.a===sel.b){sel.tap=sel.tap===sel.a?-1:sel.a;sel.a=sel.b=-1;paintSel()}else{const a=sel.a,b=sel.b;sel.a=sel.b=-1;finishSel(a,b)}};
 }
+const T2=(fn,ms)=>setTimeout(fn,ms);
 function finishSel(a,b){
- const C=CASE,st=cst(curDate),cells=line(a,b,C.N);
+ const C=CASE,st=cst(C.id),cells=line(a,b,C.N);
  if(!cells||cells.length<3){paintSel();return}
  const s=cells.map(i=>C.g[i]).join(''),rs=[...s].reverse().join(''),fw=new Set(st.found.map(f=>f.w));
  const hit=C.place.find(p=>!fw.has(p.w)&&(p.w===s||p.w===rs));
- if(hit){st.found.push({w:hit.w,i:cells});st.u=Date.now();save();beep(880,.05);const done=C.place.every(p=>st.found.some(f=>f.w===p.w));if(done){beep(523,.1,'triangle');T2(()=>beep(784,.15,'triangle'),120)}renderCases()}
- else{beep(180,.08,'sawtooth');const g=$('#wg');cells.forEach(i=>g.children[i].classList.add('x'));setTimeout(()=>{cells.forEach(i=>g.children[i]&&g.children[i].classList.remove('x'))},350);paintSel()}
+ if(hit){st.found.push({w:hit.w,i:cells});st.u=Date.now();save();beep(880,.05);if(C.place.every(p=>st.found.some(f=>f.w===p.w))){beep(523,.1,'triangle');T2(()=>beep(784,.15,'triangle'),120)}renderCases()}
+ else{beep(180,.08,'sawtooth');const g=$('#wg');cells.forEach(i=>g.children[i].classList.add('x'));T2(()=>cells.forEach(i=>g.children[i]&&g.children[i].classList.remove('x')),350);paintSel()}
 }
-const T2=(fn,ms)=>setTimeout(fn,ms);
-function hintCase(){const C=CASE,st=cst(curDate),fw=new Set(st.found.map(f=>f.w)),left=C.place.filter(p=>!fw.has(p.w));
+function hintCase(){const C=CASE,st=cst(C.id),fw=new Set(st.found.map(f=>f.w)),left=C.place.filter(p=>!fw.has(p.w));
  if(left.length){const p=left[Math.floor(Math.random()*left.length)];st.found.push({w:p.w,i:p.i,h:1});st.hints++;st.u=Date.now();save();beep(600,.06);renderCases()}
- else if(!C.keyShown&&!st.keyShown){st.keyShown=true;st.hints++;st.u=Date.now();save();renderCases()}}
+ else if(!st.split){st.split=true;st.hints++;st.u=Date.now();save();renderCases()}}
 function checkCase(){
- const C=CASE,st=cst(curDate),ok={C:norm(st.ans.c)===C.culprit,L:norm(st.ans.l)===C.loc,E:norm(st.ans.e)===C.ev};
+ const C=CASE,st=cst(C.id),ok={S:norm(st.ans.s)===C.scene,K:norm(st.ans.k)===C.killer,V:norm(st.ans.v)===C.victim};
  for(const k in ok){const m=$('#m'+k);m.textContent=ok[k]?'✓':(norm(st.ans[k.toLowerCase()])?'✗':'');m.className=ok[k]?'ok':'no'}
- if(ok.C&&ok.L&&ok.E){st.solved=true;st.u=Date.now();save();beep(523,.12,'triangle');T2(()=>beep(659,.12,'triangle'),130);T2(()=>beep(784,.25,'triangle'),260);renderCases();header()}
+ if(ok.S&&ok.K&&ok.V){const wasDone=bookDone(curBook);st.solved=true;st.u=Date.now();save();beep(523,.12,'triangle');T2(()=>beep(659,.12,'triangle'),130);T2(()=>beep(784,.25,'triangle'),260);renderCases();header();
+  const nb=$(`#notePanel [data-ix="${curIx}"]`);if(nb){nb.classList.add('pop')}if(!wasDone&&bookDone(curBook))T2(()=>{beep(392,.15,'triangle');T2(()=>beep(523,.15,'triangle'),160);T2(()=>beep(659,.15,'triangle'),320);T2(()=>beep(784,.4,'triangle'),480)},500)}
  else{beep(160,.15,'sawtooth');$('#cMsg').textContent=`${Object.values(ok).filter(Boolean).length}/3 right. keep digging.`}
 }
-function renderArchive(){
- let h='';for(let i=0;i<14;i++){const d=addDays(TODAY,-i),m=caseMeta(d),s=caseStatus(d);h+=`<button class="card arc${d===curDate?' on':''}" data-d="${d}"><small>${i===0?'today':d.slice(5)}</small><b>#${m.no}</b><span>${m.type} · ${m.diff}</span><em class="st-${s}">${s==='closed'?'✓ closed':s==='open'?'in progress':'new'}</em></button>`}
- $('#arch').innerHTML=h;
-}
-$('#arch').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;curDate=b.dataset.d;saveLocal();renderCases();$('#v-cases').scrollIntoView({behavior:'smooth'})};
-const casesClosed=()=>Object.values(mem.cases).filter(c=>c.solved).length;
+const casesClosed=()=>Object.keys(mem.cases).filter(k=>/^v\d+-\d+$/.test(k)&&mem.cases[k].solved).length;
 
 /* ---- gist sync ---- */
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
@@ -746,7 +764,7 @@ function mergeIn(o){
  for(const k in o.days||{}){const b=o.days[k];if(!b||!b.g)continue;const a=mem.days[k];if(!a){mem.days[k]=b;continue}for(const id in b.g)if(!a.g[id])a.g[id]=b.g[id];const L=dailyList(k);if(!a.age&&L.every(x=>a.g[x]))a.age=Math.round(L.reduce((s,x)=>s+a.g[x].age,0)/L.length)}
  for(const id in o.best||{}){const v=o.best[id],c=mem.best[id];if(GAMES[id]&&typeof v==='number'&&(c==null||(GAMES[id].lower?v<c:v>c)))mem.best[id]=v}
  const seen=new Set(mem.train.map(t=>t.t+t.id));(o.train||[]).forEach(t=>{if(t&&!seen.has(t.t+t.id)){mem.train.push(t);seen.add(t.t+t.id)}});mem.train.sort((a,b)=>(a.t||0)-(b.t||0));if(mem.train.length>400)mem.train=mem.train.slice(-400);
- for(const k in o.cases||{}){const b=o.cases[k];if(!b||!Array.isArray(b.found))continue;const a=mem.cases[k];if(!a){mem.cases[k]=b;continue}const fw=new Set(a.found.map(f=>f.w));b.found.forEach(f=>{if(!fw.has(f.w)){a.found.push(f);fw.add(f.w)}});a.solved=!!(a.solved||b.solved);a.hints=Math.max(a.hints||0,b.hints||0);a.t=Math.max(a.t||0,b.t||0);a.keyShown=!!(a.keyShown||b.keyShown);if((b.u||0)>(a.u||0)){a.ans=b.ans||a.ans;a.u=b.u}}
+ for(const k in o.cases||{}){const b=o.cases[k];if(!b||!Array.isArray(b.found))continue;const a=mem.cases[k];if(!a){mem.cases[k]=b;continue}const fw=new Set(a.found.map(f=>f.w));b.found.forEach(f=>{if(!fw.has(f.w)){a.found.push(f);fw.add(f.w)}});a.solved=!!(a.solved||b.solved);a.hints=Math.max(a.hints||0,b.hints||0);a.t=Math.max(a.t||0,b.t||0);a.split=!!(a.split||b.split);if((b.u||0)>(a.u||0)){a.ans=b.ans||a.ans;a.u=b.u}}
  if((o.t||0)>(mem.meta.t||0)){if(o.lvl)mem.lvl=o.lvl;if(o.goal)mem.prefs.goal=o.goal;if(o.auto!=null)mem.prefs.auto=o.auto;mem.meta.t=o.t}
  saveLocal();
 }
@@ -780,7 +798,6 @@ document.addEventListener('visibilitychange',()=>{if(!tok||!gid)return;if(docume
 function refreshView(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'today')}
 
 route();setSync(sync.s);if(tok&&gid)syncNow();
-document.addEventListener('click',e=>{if(e.target.closest('[data-today]')){curDate=TODAY}});
 }
 </script>
 </body>
