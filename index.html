@@ -256,7 +256,7 @@ td b{color:var(--acc2)}
 .nb b{display:block;width:100%;height:30px;line-height:30px;text-align:center;font-size:19px;font-weight:800;color:#f3dcef;border-bottom:2px solid rgba(216,169,207,.45);text-shadow:0 0 12px rgba(215,155,203,.6)}
 .nb small{font-size:9.5px;color:#7a7383}
 .nb.prog b{border-bottom-color:#f0b35e}.nb.ok b{border-bottom-color:#6fd39a}
-.nb.cur b{background:rgba(216,169,207,.18);border-radius:6px 6px 0 0}.nb.cur small{color:#d8a9cf;font-weight:700}
+.nb.here b{background:rgba(216,169,207,.22);border-radius:6px 6px 0 0}.nb.here small{color:#d8a9cf;font-weight:700}
 .nb.pop b{animation:pop .6s cubic-bezier(.2,.8,.2,1)}@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.3)}}
 .note.done .nb b{color:#8dffb4;text-shadow:0 0 12px rgba(111,255,158,.7)}
 .bks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -460,7 +460,7 @@ function renderToday(){
  else{const top=wk.filter(x=>x.avg>gl).slice(0,2);
   c=top.length?`<p>weakest lately (last 2 wks of dailies):</p>${top.map(x=>`<div class="crow"><span><b>${GAMES[x.id].name}</b> avg ${x.avg} · training at lv ${lvl(x.id)}</span><button class="btn ghost sm" data-play="${x.id}">train</button></div>`).join('')}`:`<p>every test is at or under ur goal of ${gl}. lower ur goal in stats or just keep it locked in.</p>`;
   const untried=IDS.filter(id=>!wk.find(x=>x.id===id));if(untried.length)c+=`<p class="soft">no daily data yet for: ${untried.map(id=>GAMES[id].name).join(', ')}</p>`}
- {const cb=[...BOOKS.keys()].filter(bookOpen).pop(),n=solvedIn(cb),L=caseCount(cb),filled=(()=>{let ix=0;return BOOKS[cb].note.split(' ').map(w=>[...w].map(()=>{const i=ix++,x=mem.cases[caseId(cb,i)];return x&&x.solved?noteLetters(cb)[i]:'_'}).join('')).join(' ')})();$('#caseCard').innerHTML=`<div class="crow" style="border:0;padding:0;align-items:flex-start"><span><b>cold cases · vol ${cb+1}</b> · ${n}/${L} letters<br><span class="notemini">${filled}</span></span><a class="btn ghost sm" href="#cases" data-cb="${cb}" style="text-decoration:none;flex:none">${n?'keep going':'start'}</a></div>`}
+ {const cb=[...BOOKS.keys()].filter(bookOpen).pop(),n=solvedIn(cb),L=caseCount(cb),filled=(()=>{let ix=0;const inv=invPerm(cb);return BOOKS[cb].note.split(' ').map(w=>[...w].map(()=>{const p=ix++,x=mem.cases[caseId(cb,inv[p])];return x&&x.solved?noteLetters(cb)[p]:'_'}).join('')).join(' ')})();$('#caseCard').innerHTML=`<div class="crow" style="border:0;padding:0;align-items:flex-start"><span><b>cold cases · vol ${cb+1}</b> · ${n}/${L} letters<br><span class="notemini">${filled}</span></span><a class="btn ghost sm" href="#cases" data-cb="${cb}" style="text-decoration:none;flex:none">${n?'keep going':'start'}</a></div>`}
  $('#coach').innerHTML=`<h3>coach <span class="pill${tn>=2?' done':''}">${tn} training run${tn===1?'':'s'} today</span></h3>${c}`;
 }
 $('#caseCard').onclick=e=>{const a=e.target.closest('[data-cb]');if(a){const b=+a.dataset.cb;curBook=b;curIx=nextOpen(b);mem.prefs.cbook=b;mem.prefs.ccase=curIx;saveLocal()}};
@@ -637,9 +637,11 @@ const noteLetters=b=>BOOKS[b].note.replace(/[^A-Z]/g,'');
 const caseCount=b=>noteLetters(b).length;
 const caseDiff=(b,i)=>{const f=i/caseCount(b);return f<1/3?'easy':f<2/3?'med':'hard'};
 const caseId=(b,i)=>`v${b+1}-${i+1}`;
+const PERM={};const perm=b=>PERM[b]||(PERM[b]=b===0?[...Array(caseCount(b)).keys()]:shuffle(rngOf('perm'+b),[...Array(caseCount(b)).keys()]));
+const invPerm=b=>{const p=perm(b),q=[];p.forEach((pos,i)=>q[pos]=i);return q};
 function occurs(g,N,w){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of DIRS){let i=0;for(;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i;if(rr<0||rr>=N||cc<0||cc>=N||g[rr*N+cc]!==w[i])break}if(i===w.length)return true}return false}
 function genCase(b,ix){
- const diff=caseDiff(b,ix),D=DIFF[diff],N=D.n,letter=noteLetters(b)[ix],B=BOOKS[b];
+ const diff=caseDiff(b,ix),D=DIFF[diff],N=D.n,letter=noteLetters(b)[perm(b)[ix]],B=BOOKS[b];
  for(let att=0;att<300;att++){
   const r=rngOf('kg'+b+'-'+ix+'#'+att);
   const killer=pick(r,NAMES.filter(n=>n.includes(letter)));let victim=pick(r,NAMES);while(victim===killer)victim=pick(r,NAMES);
@@ -683,10 +685,10 @@ function paintSel(){const g=$('#wg');if(!g||!CASE)return;const on=new Set(sel.a>
 function goCase(b,i){curBook=b;curIx=i;mem.prefs.cbook=b;mem.prefs.ccase=i;saveLocal();renderCases()}
 function renderNote(){
  const b=curBook,B=BOOKS[b],L=noteLetters(b);let ix=0;
- const words=B.note.split(' ').map(w=>`<span class="nw">${[...w].map(()=>{const i=ix++,s=mem.cases[caseId(b,i)],ok=s&&s.solved,prog=s&&!ok&&(s.found.length||s.t);return`<button class="nb${ok?' ok':''}${prog?' prog':''}${i===curIx?' cur':''}" data-ix="${i}" aria-label="case ${i+1}${ok?', solved':''}"><b>${ok?L[i]:''}</b><small>${i+1}</small></button>`}).join('')}</span>`).join('');
+ const inv=invPerm(b);const words=B.note.split(' ').map(w=>`<span class="nw">${[...w].map(()=>{const p=ix++,i=inv[p],s=mem.cases[caseId(b,i)],ok=s&&s.solved,prog=s&&!ok&&(s.found.length||s.t);return`<button class="nb${ok?' ok':''}${prog?' prog':''}${i===curIx?' here':''}" data-ix="${i}" aria-label="case ${i+1}${ok?', solved':''}"><b>${ok?L[p]:''}</b><small>${i+1}</small></button>`}).join('')}</span>`).join('');
  const done=bookDone(b),books=BOOKS.map((x,j)=>`<button class="bk${j===b?' on':''}" data-bk="${j}" ${bookOpen(j)?'':'disabled'}>${bookOpen(j)?`vol ${j+1}${bookDone(j)?' ✓':''}`:`vol ${j+1} 🔒`}</button>`).join('');
  $('#notePanel').innerHTML=`<div class="nhead"><div><small>casebook vol ${b+1}</small><h3>${B.title}</h3></div><span class="pill${done?' done':''}">${solvedIn(b)}/${L.length} letters</span></div>
-  <p class="nsub">${done?'note complete. the killer signed off. next casebook unlocked.':'the killer left a note. every solved case fills in one blank. tap any blank to open its case.'}</p>
+  <p class="nsub">${done?'note complete. the killer signed off. next casebook unlocked.':b===0?'the killer left a note. every solved case fills in one blank. tap any blank to open its case.':'the note is scrambled this time: each blank is labeled with the case that fills it. tap one to open that case.'}</p>
   <div class="note${done?' done':''}">${words}</div><div class="bks">${books}</div>`;
 }
 function renderCases(){
@@ -700,7 +702,7 @@ function renderCases(){
   <p class="story">${C.story}</p>
   <div class="wl-h">rooms <b>${fw.size}/${all}</b> found · ${C.rooms.length} on the list</div>
   <div class="words">${C.rooms.map(w=>`<span class="${fw.has(w)?'f':''}">${w}</span>`).join('')}</div>
-  <div class="tag"><b>evidence tag</b> this case's note letter = letter <b>#${C.k}</b> of the killer's name</div>
+  <div class="tag"><b>evidence tag</b> this case's note letter = letter <b>#${C.k}</b> of the killer's name. it goes in the blank marked <b>${C.no}</b></div>
   ${st.solved?`<div class="stamp"><b>case closed</b><span>${C.killer} killed ${C.victim} in the ${C.scene}</span><small>note letter: <b>${C.letter}</b> · ${fmtT(st.t)} · ${st.hints} hint${st.hints===1?'':'s'}</small></div>
   <div class="crow2">${nx>=0?`<button class="btn" id="cNext">next open case (${nx+1})</button>`:''}</div>`:`
   <div class="steps3">
